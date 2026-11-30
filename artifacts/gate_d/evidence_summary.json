@@ -1,7 +1,7 @@
 {
   "code_identity": {
-    "git_revision": "700d4a059af77b227050d1ab03a127b43598fad5",
-    "source_tree_sha256": "1d9b41f68b100e818fe8562d409de30300fbbd46b1de2257047d91f9d54e7be2"
+    "git_revision": "7688b510d1191d34539ae84cf5a554b4cb1b326f",
+    "source_tree_sha256": "57415ce9cd500ba99c5c37d5b905a4e39f15c93fda01902e884cae3e72d39cac"
   },
   "integrated": {
     "failure_injected_stage": "frontend",
@@ -201,18 +201,18 @@
   },
   "public_data_used": false,
   "raw_evidence": {
-    "integrated_manifest_sha256": "4264317ef010d6292f1767fa373d7bee7c6484a61f6abdfc1e319434a81de353",
-    "scale_manifest_sha256": "77e6a7bdb7fb03a581aee3eca8fd4c5556eac2009dc43146656786c4ed52d85b"
+    "integrated_manifest_sha256": "02b0210bbbd649c7d7dbb4a43f39a1f2693e274c5710ba404592783937a1c5ac",
+    "scale_manifest_sha256": "8a9938d507f7b6cd0bd1583ab7f679dd8bb000b4fd7206fcd229d084f794f86f"
   },
   "scale": {
     "actual_matches_importer": {
       "fixture_hash": "f9dc9f77434273f8470a42988e815cfd032238d9d2cedb3ee35eb15bffdd1df6",
       "measurement": {
         "measurement_method": "linux_container_proc_process_tree_sampled",
-        "peak_rss_bytes": 19677184,
+        "peak_rss_bytes": 19595264,
         "platform": "Linux",
         "sample_interval_ms": 10.0,
-        "wall_time_s": 464.901967209
+        "wall_time_s": 416.250349991
       },
       "pair_count": 8128,
       "raw_correspondence_row_count": 4161536,
@@ -224,10 +224,10 @@
       "fixture_hash": "f9dc9f77434273f8470a42988e815cfd032238d9d2cedb3ee35eb15bffdd1df6",
       "measurement": {
         "measurement_method": "linux_proc_process_tree_sampled",
-        "peak_rss_bytes": 148664320,
+        "peak_rss_bytes": 148557824,
         "platform": "Linux",
         "sample_interval_ms": 10.0,
-        "wall_time_s": 9.163469774000987
+        "wall_time_s": 7.639335593994474
       },
       "pair_count": 8128,
       "raw_correspondence_row_count": 4161536,
@@ -237,7 +237,7 @@
     "hardware": {
       "cpu_model": "13th Gen Intel(R) Core(TM) i5-13400F",
       "logical_cpu_count": 16,
-      "mem_total_bytes": 33475567616,
+      "mem_total_bytes": 33475547136,
       "physical_core_count": 10,
       "platform": "Linux",
       "source": "linux_proc_cpuinfo_meminfo"
@@ -249,10 +249,10 @@
       "labels_sha256": "13a97381291e294d1d4589bd3596ef2bf8a0c50429afc54c29cbf7a315acfb26",
       "measurement": {
         "measurement_method": "linux_proc_process_tree_sampled",
-        "peak_rss_bytes": 797904896,
+        "peak_rss_bytes": 797511680,
         "platform": "Linux",
         "sample_interval_ms": 10.0,
-        "wall_time_s": 5.250992090999716
+        "wall_time_s": 4.367631839995738
       },
       "noise_count": 0
     },

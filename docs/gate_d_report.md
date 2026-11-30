@@ -11,20 +11,20 @@ remain blocked until independent review accepts this evidence.
 
 Both accepted raw manifests bind the same clean implementation:
 
-- Git commit: `700d4a059af77b227050d1ab03a127b43598fad5`
+- Git commit: `7688b510d1191d34539ae84cf5a554b4cb1b326f`
 - executable source-tree SHA-256:
-  `1d9b41f68b100e818fe8562d409de30300fbbd46b1de2257047d91f9d54e7be2`
+  `57415ce9cd500ba99c5c37d5b905a4e39f15c93fda01902e884cae3e72d39cac`
 - integrated manifest SHA-256:
-  `4264317ef010d6292f1767fa373d7bee7c6484a61f6abdfc1e319434a81de353`
+  `02b0210bbbd649c7d7dbb4a43f39a1f2693e274c5710ba404592783937a1c5ac`
 - N6 scale-manifest SHA-256:
-  `77e6a7bdb7fb03a581aee3eca8fd4c5556eac2009dc43146656786c4ed52d85b`
+  `8a9938d507f7b6cd0bd1583ab7f679dd8bb000b4fd7206fcd229d084f794f86f`
 
 The raw manifests remain on the evidence host because they intentionally
 contain absolute paths, commands, logs, and checkpoint identities. The
 portable, path-free projection is committed as
 [`artifacts/gate_d/evidence_summary.json`](../artifacts/gate_d/evidence_summary.json)
 with SHA-256
-`37cdfc89275d03da78c3b75c387f947d1158bcab81ee89ad3f3f3c140906f7e2`.
+`bb1cabadcfc89a8ea808d529b891b91e505dd28ed09c96c21e4e685518641649`.
 [`scripts/export_gate_d_summary.py`](../scripts/export_gate_d_summary.py)
 revalidates both raw contracts before producing that summary; it fails closed
 on dirty or mismatched code, fixture drift, stage or resume failure, missing N5
@@ -91,9 +91,9 @@ chunking, subsampling, or approximation was used.
 
 | Scope | Frozen dimensions | Wall time | Peak RSS |
 |---|---|---:|---:|
-| Whole-stream HDBSCAN 0.8.33 | 168,960 events, 32 clusters, 0 noise | 5.250992091 s | 797,904,896 B (760.94 MiB) |
-| Auxiliary all-pairs/raw-SQLite preparation | 128 views, 512 tracks, 8,128 pairs, 4,161,536 rows | 9.163469774 s | 148,664,320 B (141.78 MiB) |
-| Actual pinned `matches_importer --match_type raw` | same rows; all 8,128 pairs and 4,161,536 inliers verified | 464.901967209 s | 19,677,184 B (18.77 MiB) |
+| Whole-stream HDBSCAN 0.8.33 | 168,960 events, 32 clusters, 0 noise | 4.367631840 s | 797,511,680 B (760.57 MiB) |
+| Auxiliary all-pairs/raw-SQLite preparation | 128 views, 512 tracks, 8,128 pairs, 4,161,536 rows | 7.639335594 s | 148,557,824 B (141.68 MiB) |
+| Actual pinned `matches_importer --match_type raw` | same rows; all 8,128 pairs and 4,161,536 inliers verified | 416.250349991 s | 19,595,264 B (18.69 MiB) |
 
 The auxiliary SQLite measurement does not claim geometric verification. The
 third row is the actual immutable COLMAP sidecar run and includes verification;
