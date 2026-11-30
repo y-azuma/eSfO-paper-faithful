@@ -1,7 +1,7 @@
 # Paper-to-code traceability matrix
 
 Status: **Gates A--C mutually approved; B1-prime and C1 approved in focused
-re-review; Gate D authorized and in progress; N5/N6 remain open**.
+re-review; Gate D candidate passed by Codex; N5/N6 await independent review**.
 
 | Paper item | Required behavior | Evidence class | Frozen primary interpretation | Validation |
 |---|---|---|---|---|

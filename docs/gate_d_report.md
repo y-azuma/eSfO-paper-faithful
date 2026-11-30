@@ -1,0 +1,118 @@
+# Gate D integration and resource-evidence report
+
+Status: **candidate passed by Codex; independent Claude Code review pending**.
+
+This report covers only deterministic synthetic evidence. No TOPSPIN scene or
+other public-data result was executed, inspected, or used to choose a method,
+threshold, fixture, or acceptance rule. Gate E and all public TOPSPIN runs
+remain blocked until independent review accepts this evidence.
+
+## Evidence identity
+
+Both accepted raw manifests bind the same clean implementation:
+
+- Git commit: `700d4a059af77b227050d1ab03a127b43598fad5`
+- executable source-tree SHA-256:
+  `1d9b41f68b100e818fe8562d409de30300fbbd46b1de2257047d91f9d54e7be2`
+- integrated manifest SHA-256:
+  `4264317ef010d6292f1767fa373d7bee7c6484a61f6abdfc1e319434a81de353`
+- N6 scale-manifest SHA-256:
+  `77e6a7bdb7fb03a581aee3eca8fd4c5556eac2009dc43146656786c4ed52d85b`
+
+The raw manifests remain on the evidence host because they intentionally
+contain absolute paths, commands, logs, and checkpoint identities. The
+portable, path-free projection is committed as
+[`artifacts/gate_d/evidence_summary.json`](../artifacts/gate_d/evidence_summary.json)
+with SHA-256
+`37cdfc89275d03da78c3b75c387f947d1158bcab81ee89ad3f3f3c140906f7e2`.
+[`scripts/export_gate_d_summary.py`](../scripts/export_gate_d_summary.py)
+revalidates both raw contracts before producing that summary; it fails closed
+on dirty or mismatched code, fixture drift, stage or resume failure, missing N5
+fields, non-positive final depth, N6 scale drift, or sidecar-identity drift.
+
+## Integrated synthetic proof (N5)
+
+The canonical, pre-registered fixture has semantic SHA-256
+`499c760fa35a0a1ec00f824065337115eec421f54c8cf144809d47e7fb05566f`,
+414,721 raw events, 128 phases, and 120 generated 3-D points. The run used the
+actual pinned COLMAP 3.9.1 CPU sidecar, not the fixture-only substitute.
+
+All eight ordinary stages completed in order:
+
+1. input;
+2. eFAST/density/HDBSCAN/association front end;
+3. COLMAP execution;
+4. COLMAP validation;
+5. FFT frequency initialization;
+6. orbit geometry initialization;
+7. direct GTSAM optimization; and
+8. scene aggregation.
+
+The first four checkpoints were resumed without callback repetition, then a
+second process-level full resume loaded all eight checkpoints without running
+any callback. Stage-record hashes, output hashes, and checkpoint hashes were
+unchanged. A separate injected front-end failure stopped at the first failing
+stage and produced no later-stage result.
+
+### Required lossless diagnostics
+
+The integrated scene record carries every N5 field. Key values are:
+
+| Section | Result |
+|---|---:|
+| Raw events / eFAST corners / density-kept corners | 414,721 / 312,312 / 168,960 |
+| HDBSCAN clusters / noise events / repeated-label identity | 15,343 / 0 / true |
+| Source tracks / Eq. (4) observations | 120 / 13,928 |
+| Merged tracks / overlapping source-cluster pairs / overlapping tracks | 120 / 1,338 / 14 |
+| Logical / registered / unregistered windows | 126 / 126 / 0 |
+| All-pairs image pairs / raw correspondence rows / verified inlier rows | 7,875 / 852,406 / 832,134 |
+| Bijectively mapped / split / merged / uninitialized / excluded-union tracks | 106 / 13 / 0 / 1 / 14 |
+| Total / registered-window / unregistered-window factors | 12,319 / 12,319 / 0 |
+| Factors retained in / absent from selected COLMAP tracks | 12,318 / 1 |
+| Missing track-window pairs | 1,037 |
+| Initial / final non-positive-depth factors | 0 / 0 |
+
+These counts are observational. They did not filter tracks, factors, windows,
+or scenes. Split and merged categories remain independently reported because
+their definitions can overlap.
+
+The raw FFT selected bin 1 at `0.2631578947368421 Hz`; the optimized signed
+frequency was `0.2604221814027207 Hz`. Primary reprojection RMSE changed from
+`13.04051753307362 px` before optimization to `0.4167026021796618 px` after
+optimization over the same 12,319 factors. This is synthetic internal
+self-consistency, not evidence of TOPSPIN accuracy or paper-level performance.
+
+## Pre-registered scale proof (N6)
+
+The reference host was Linux `6.8.0-149-generic`, a 13th Gen Intel Core
+i5-13400F with 10 physical / 16 logical cores and 33,475,567,616 bytes of
+RAM. Complete Linux process trees were sampled every 10 ms. No external
+chunking, subsampling, or approximation was used.
+
+| Scope | Frozen dimensions | Wall time | Peak RSS |
+|---|---|---:|---:|
+| Whole-stream HDBSCAN 0.8.33 | 168,960 events, 32 clusters, 0 noise | 5.250992091 s | 797,904,896 B (760.94 MiB) |
+| Auxiliary all-pairs/raw-SQLite preparation | 128 views, 512 tracks, 8,128 pairs, 4,161,536 rows | 9.163469774 s | 148,664,320 B (141.78 MiB) |
+| Actual pinned `matches_importer --match_type raw` | same rows; all 8,128 pairs and 4,161,536 inliers verified | 464.901967209 s | 19,677,184 B (18.77 MiB) |
+
+The auxiliary SQLite measurement does not claim geometric verification. The
+third row is the actual immutable COLMAP sidecar run and includes verification;
+mapper time is deliberately outside the N6 scope. The pinned sidecar identity
+is:
+
+- image ID:
+  `sha256:05e37ea64e73868a25ee09c32f61e060ab2ba3c51f283a01913f5bec3c10ef49`;
+- COLMAP version: `3.9.1`;
+- source revision: `e99036415ec0cf0f75c1d0b8d60fdd91af0d6c68`;
+- binary SHA-256:
+  `94e23e91028950818ff9fe7fa5b3dbead7bd2e0ba3d3ef165eb533e47e9f846b`.
+
+## Candidate conclusion
+
+Codex finds the pre-registered Gate D contracts satisfied and proposes closing
+N5 and N6. This conclusion is not final until Claude Code independently checks
+the implementation, raw-manifest hashes, portable projection, and report.
+Regardless of approval, synthetic success does not establish public-data
+performance. A later public run must retain every failure in its denominator,
+must not change the frozen interpretation from observed TOPSPIN behavior, and
+must label unavailable ground-truth metrics as unavailable.

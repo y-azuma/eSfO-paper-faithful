@@ -22,9 +22,9 @@ TOPSPIN.
 
 | ID | Origin | Current state | Closure gate | Required evidence |
 |---|---|---|---|---|
-| N5 | Gate B/C review | Component diagnostics and integrated aggregation are implemented, but no accepted clean-commit sidecar stage manifest yet carries every overlapping source-cluster, temporal-gap, mapping, registration, D-009, and cheirality count. | Gate D instrumentation; Gate E reporting | Aggregate all counts without using them for filtering; add registered-window ratio and initial/final non-positive-depth counts; report every scene in Gate E. |
-| N6 | Gate B review | Resource-measurement primitives and a synthetic scale runner are implemented, including separate auxiliary raw-SQLite and actual pinned `matches_importer --match_type raw` measurements, but no accepted clean-commit runtime/peak-RAM evidence has closed the preregistered benchmark. | Gate D | On a deterministic synthetic scale fixture, use Linux `/proc` process-tree sampling to record all-pairs correspondence rows plus runtime and peak RAM for whole-stream HDBSCAN, auxiliary all-pairs/raw-SQLite preparation, and the actual pinned importer with geometric verification. Keep the scopes separate; mapper is outside N6. Chunking, subsampling, or external approximation is not permitted. |
+| N5 | Gate B/C review | **Candidate closure:** clean commit `700d4a0` completed all eight canonical sidecar stages and emitted every required overlapping source-cluster, temporal-gap, mapping, registration, D-009, and cheirality count. Partial/full resume and first-failure stop proofs also passed. Independent review remains required. | Gate D instrumentation; Gate E reporting | Claude Code must verify raw manifest SHA-256 `4264317e...` and the path-free summary/report; Gate E must preserve the same lossless fields for every scene. |
+| N6 | Gate B review | **Candidate closure:** the clean-commit canonical Linux run measured whole-stream HDBSCAN, auxiliary all-pairs/raw-SQLite preparation, and the actual pinned `matches_importer --match_type raw` separately, including verified rows, runtime, process-tree peak RSS, fixture/output hashes, and sidecar identity. Independent review remains required. | Gate D | Claude Code must verify raw manifest SHA-256 `77e6a7bd...`, the frozen dimensions/scopes, and the path-free summary/report. Mapper remains outside N6. |
 
-Gate D is authorized, but its integrated evidence is not complete. Gate E and
-every TOPSPIN run remain blocked until N5/N6, the integrated Gate D evidence,
-and both reviewers' Gate D approval are recorded.
+Gate D has candidate-passing evidence, but N5/N6 remain open until independent
+review. Gate E and every TOPSPIN run remain blocked until both reviewers'
+Gate D approval is recorded.

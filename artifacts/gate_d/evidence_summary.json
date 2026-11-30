@@ -1,0 +1,270 @@
+{
+  "code_identity": {
+    "git_revision": "700d4a059af77b227050d1ab03a127b43598fad5",
+    "source_tree_sha256": "1d9b41f68b100e818fe8562d409de30300fbbd46b1de2257047d91f9d54e7be2"
+  },
+  "integrated": {
+    "failure_injected_stage": "frontend",
+    "failure_stop_proved": true,
+    "fixture": {
+      "event_count": 414721,
+      "event_pattern": "single_ring_then_20_centers_800us",
+      "hash": "499c760fa35a0a1ec00f824065337115eec421f54c8cf144809d47e7fb05566f",
+      "identity_quantum_decimal": "0.000000001",
+      "identity_scheme": "recipe_plus_integer_events_plus_round_to_nearest_1e-9_v1",
+      "phase_count": 128,
+      "point_count": 120,
+      "profile": "canonical-sidecar",
+      "pulses_per_phase": 20,
+      "seed": 20241124
+    },
+    "full_resume_proved": true,
+    "partial_resume_proved": true,
+    "reprojection_report": {
+      "after_in_front": {
+        "diagnostic_only": true,
+        "excluded_nonpositive_depth_count": 0,
+        "in_front_count": 12319,
+        "metric": {
+          "reason": null,
+          "status": "available",
+          "value": {
+            "count": 12319,
+            "max_px": 6.687080975783712,
+            "mean_px": 0.3830147131716772,
+            "median_px": 0.39439781569582827,
+            "p90_px": 0.5638912512952781,
+            "p95_px": 0.6076091185336753,
+            "rmse_px": 0.4167026021796618
+          }
+        }
+      },
+      "after_primary": {
+        "reason": null,
+        "status": "available",
+        "value": {
+          "count": 12319,
+          "max_px": 6.687080975783712,
+          "mean_px": 0.3830147131716772,
+          "median_px": 0.39439781569582827,
+          "p90_px": 0.5638912512952781,
+          "p95_px": 0.6076091185336753,
+          "rmse_px": 0.4167026021796618
+        }
+      },
+      "before_in_front": {
+        "diagnostic_only": true,
+        "excluded_nonpositive_depth_count": 0,
+        "in_front_count": 12319,
+        "metric": {
+          "reason": null,
+          "status": "available",
+          "value": {
+            "count": 12319,
+            "max_px": 31.88007081766817,
+            "mean_px": 12.558999907336597,
+            "median_px": 12.07027831381075,
+            "p90_px": 16.85700415548251,
+            "p95_px": 19.375407109212233,
+            "rmse_px": 13.04051753307362
+          }
+        }
+      },
+      "before_primary": {
+        "reason": null,
+        "status": "available",
+        "value": {
+          "count": 12319,
+          "max_px": 31.88007081766817,
+          "mean_px": 12.558999907336597,
+          "median_px": 12.07027831381075,
+          "p90_px": 16.85700415548251,
+          "p95_px": 19.375407109212233,
+          "rmse_px": 13.04051753307362
+        }
+      },
+      "factor_count": 12319,
+      "final_nonpositive_depth_count": 0,
+      "initial_nonpositive_depth_count": 0
+    },
+    "scene_diagnostics": {
+      "colmap": {
+        "all_pairs_image_pair_count": 7875,
+        "excluded_track_union_count": 14,
+        "logical_window_count": 126,
+        "mapped_track_count": 106,
+        "merged_track_count": 0,
+        "raw_correspondence_row_count": 852406,
+        "registered_window_count": 126,
+        "registered_window_ratio": 1.0,
+        "split_track_count": 13,
+        "uninitialized_track_count": 1,
+        "unregistered_window_count": 0,
+        "verified_inlier_row_count": 832134
+      },
+      "factors": {
+        "absent_colmap_track_factor_count": 1,
+        "merged_track_count": 0,
+        "missing_track_window_pair_count": 1037,
+        "registered_factor_ratio": 1.0,
+        "registered_window_factor_count": 12319,
+        "retained_colmap_track_factor_count": 12318,
+        "split_track_count": 13,
+        "total_factor_count": 12319,
+        "uninitialized_track_count": 1,
+        "unregistered_window_factor_count": 0
+      },
+      "frequency": {
+        "frequency_hz": 0.2631578947368421,
+        "frequency_resolution_hz": 0.2631578947368421,
+        "peak_bin": 1,
+        "peak_power": 41686.83254910954,
+        "zero_positive_power": false
+      },
+      "frontend": {
+        "cluster_count": 15343,
+        "corner_count": 312312,
+        "density_kept_corner_count": 168960,
+        "event_count": 414721,
+        "hdbscan": {
+          "cluster_count": 15343,
+          "coordinate_order": [
+            "t_ms",
+            "x",
+            "y"
+          ],
+          "effective_min_samples": 10,
+          "implementation": "hdbscan.HDBSCAN",
+          "noise_count": 0,
+          "parameters": {
+            "algorithm": "best",
+            "allow_single_cluster": false,
+            "alpha": 1.0,
+            "approx_min_span_tree": true,
+            "cluster_selection_epsilon": 5.0,
+            "cluster_selection_method": "eom",
+            "core_dist_n_jobs": 4,
+            "gen_min_span_tree": false,
+            "leaf_size": 40,
+            "match_reference_implementation": false,
+            "max_cluster_size": 0,
+            "metric": "euclidean",
+            "min_cluster_size": 10,
+            "min_samples": null,
+            "p": null,
+            "prediction_data": false
+          },
+          "polarity_used": false,
+          "version": "0.8.33",
+          "whole_sequence": true
+        },
+        "hdbscan_noise_count": 0,
+        "hdbscan_repeat_labels_equal": true,
+        "merged_track_count": 120,
+        "observation_count": 13928,
+        "temporally_overlapping_cluster_pair_count": 1338,
+        "temporally_overlapping_track_count": 14,
+        "track_count": 120
+      },
+      "geometry": {
+        "temporal_eligible_pair_count": 125,
+        "temporal_excluded_pair_count": 0,
+        "temporal_max_phase_gap_rad": 0.049604094530365565,
+        "temporal_total_pair_count": 125
+      },
+      "optimization": {
+        "factor_count": 12319,
+        "final_nonpositive_depth_count": 0,
+        "initial_nonpositive_depth_count": 0,
+        "signed_frequency_hz": 0.2604221814027207,
+        "signed_radius": 3.7256158801168295
+      }
+    },
+    "sidecar_identity": {
+      "colmap_binary_sha256": "94e23e91028950818ff9fe7fa5b3dbead7bd2e0ba3d3ef165eb533e47e9f846b",
+      "colmap_version": "3.9.1",
+      "help_sha256": "d2bc1a7cee8b64528177c552ab70ef993cb602e1ee70d7e97ee36cb936bfa878",
+      "image_id": "sha256:05e37ea64e73868a25ee09c32f61e060ab2ba3c51f283a01913f5bec3c10ef49",
+      "revision": "e99036415ec0cf0f75c1d0b8d60fdd91af0d6c68",
+      "version_label": "3.9.1"
+    },
+    "stages": [
+      "input",
+      "frontend",
+      "colmap_execute",
+      "colmap_validate",
+      "frequency",
+      "geometry",
+      "optimization",
+      "scene_report"
+    ]
+  },
+  "public_data_used": false,
+  "raw_evidence": {
+    "integrated_manifest_sha256": "4264317ef010d6292f1767fa373d7bee7c6484a61f6abdfc1e319434a81de353",
+    "scale_manifest_sha256": "77e6a7bdb7fb03a581aee3eca8fd4c5556eac2009dc43146656786c4ed52d85b"
+  },
+  "scale": {
+    "actual_matches_importer": {
+      "fixture_hash": "f9dc9f77434273f8470a42988e815cfd032238d9d2cedb3ee35eb15bffdd1df6",
+      "measurement": {
+        "measurement_method": "linux_container_proc_process_tree_sampled",
+        "peak_rss_bytes": 19677184,
+        "platform": "Linux",
+        "sample_interval_ms": 10.0,
+        "wall_time_s": 464.901967209
+      },
+      "pair_count": 8128,
+      "raw_correspondence_row_count": 4161536,
+      "track_count": 512,
+      "verified_inlier_row_count": 4161536,
+      "view_count": 128
+    },
+    "auxiliary_raw_sqlite": {
+      "fixture_hash": "f9dc9f77434273f8470a42988e815cfd032238d9d2cedb3ee35eb15bffdd1df6",
+      "measurement": {
+        "measurement_method": "linux_proc_process_tree_sampled",
+        "peak_rss_bytes": 148664320,
+        "platform": "Linux",
+        "sample_interval_ms": 10.0,
+        "wall_time_s": 9.163469774000987
+      },
+      "pair_count": 8128,
+      "raw_correspondence_row_count": 4161536,
+      "track_count": 512,
+      "view_count": 128
+    },
+    "hardware": {
+      "cpu_model": "13th Gen Intel(R) Core(TM) i5-13400F",
+      "logical_cpu_count": 16,
+      "mem_total_bytes": 33475567616,
+      "physical_core_count": 10,
+      "platform": "Linux",
+      "source": "linux_proc_cpuinfo_meminfo"
+    },
+    "hdbscan": {
+      "cluster_count": 32,
+      "event_count": 168960,
+      "fixture_hash": "6e9bc65b0375506f96e69eb766c4b1384fca6f4e417e837f38445dfc85ee9263",
+      "labels_sha256": "13a97381291e294d1d4589bd3596ef2bf8a0c50429afc54c29cbf7a315acfb26",
+      "measurement": {
+        "measurement_method": "linux_proc_process_tree_sampled",
+        "peak_rss_bytes": 797904896,
+        "platform": "Linux",
+        "sample_interval_ms": 10.0,
+        "wall_time_s": 5.250992090999716
+      },
+      "noise_count": 0
+    },
+    "sidecar_identity": {
+      "colmap_binary_sha256": "94e23e91028950818ff9fe7fa5b3dbead7bd2e0ba3d3ef165eb533e47e9f846b",
+      "colmap_version": "3.9.1",
+      "help_sha256": "d2bc1a7cee8b64528177c552ab70ef993cb602e1ee70d7e97ee36cb936bfa878",
+      "image_id": "sha256:05e37ea64e73868a25ee09c32f61e060ab2ba3c51f283a01913f5bec3c10ef49",
+      "revision": "e99036415ec0cf0f75c1d0b8d60fdd91af0d6c68",
+      "version_label": "3.9.1"
+    }
+  },
+  "schema": "esfo-gate-d-evidence-summary-v1",
+  "status": "candidate_passed_pending_independent_review"
+}

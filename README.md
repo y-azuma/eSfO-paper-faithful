@@ -5,7 +5,7 @@ Latif, Park, and Chin, CVPR 2024).
 
 ## Status
 
-**Gate D: integrated synthetic evidence and instrumentation in progress.**
+**Gate D: candidate passed by Codex; independent Claude Code review pending.**
 Gates A--C are mutually approved after independent Codex/Claude Code review.
 Claude Code's focused re-review of final commit
 `9313c6da48399432e06cc080f07f832574176aae` approved the sparse-view
@@ -15,7 +15,9 @@ front end, Gate B initialization, and Gate C direct-GTSAM factor are
 implemented and tested only on synthetic fixtures; no public-TOPSPIN
 performance result is accepted as a paper reproduction result. Gate D's
 result-independent N1, N3, and N4 closures are recorded in the governing
-documents, while N5/N6 and the integrated Gate D evidence remain unfinished.
+documents. Clean-commit integrated N5 evidence and the pre-registered Linux N6
+scale evidence now pass the frozen contracts, but remain candidate closures
+until independent review accepts [`docs/gate_d_report.md`](docs/gate_d_report.md).
 Public TOPSPIN execution is still prohibited.
 The authors' paper-listed code URL and the supplementary material referenced
 by the paper are currently unavailable.
@@ -40,6 +42,7 @@ The governing documents are:
 - [`docs/gate_a_report.md`](docs/gate_a_report.md)
 - [`docs/gate_b_report.md`](docs/gate_b_report.md)
 - [`docs/gate_c_report.md`](docs/gate_c_report.md)
+- [`docs/gate_d_report.md`](docs/gate_d_report.md)
 - [`docs/open_review_items.md`](docs/open_review_items.md)
 
 No interpretation may be changed because it improves TOPSPIN performance.
