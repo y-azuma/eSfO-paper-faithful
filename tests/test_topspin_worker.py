@@ -21,6 +21,7 @@ from esfo.gtsam_backend import (
     OrbitFactorKeys, OrbitOptimizationTermination, count_nonpositive_depth_factors,
 )
 from esfo.provenance import file_identity
+from esfo.topspin_coordinate_audit import opencv_coordinate_runtime_identity
 from esfo.topspin_input import VerifiedTopspinScene
 from esfo.tracks import TrackObservation
 
@@ -268,7 +269,9 @@ def test_success_preserves_exact_artifacts_and_distortion(
     assert raw_record == file_identity(raw_path)
     source = synthetic_frontend[0].observations
     with np.load(raw_path, allow_pickle=False) as raw:
-        assert set(raw.files) == {"track_ids", "window_indices", "event_counts", "time_ms", "xy"}
+        assert set(raw.files) == {"track_ids", "window_indices", "event_counts", "time_ms", "xy",
+                                  "opencv_runtime_json"}
+        assert json.loads(raw["opencv_runtime_json"].item()) == opencv_coordinate_runtime_identity()
         for column, attribute, dtype in (
             ("track_ids", "track_id", np.int64), ("window_indices", "window_index", np.int64),
             ("event_counts", "event_count", np.int64), ("time_ms", "time_ms", np.float64),

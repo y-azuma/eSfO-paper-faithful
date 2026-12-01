@@ -10,14 +10,19 @@ in unpublished author code.
 
 Future workers also write `work/02_frontend/raw_eq4_observations.npz`. It is a
 checkpoint-hashed record of the original track IDs, window indices, contributor
-counts, times, and float64 mean `(x,y)` pairs. No individual event rows or
+counts, times, float64 mean `(x,y)` pairs, and the producer's OpenCV native
+extension hash, version, system and machine. No individual event rows or
 synthetic observations for empty windows are added. The file is not read by
 reconstruction. The read-only reporter checks alignment with `views.npz`
 and the already-recorded calibration, and only emits scalar diagnostics and
-file hashes, never the coordinates. Run the bitwise comparison with the same
-pinned OpenCV build as the producing worker. An archived run without the file remains
-unavailable for this check; there is no inverse-undistortion, backfill, replay,
-or reassignment of an old result.
+file hashes, never the coordinates. The bitwise comparison runs only when
+the local OpenCV identity matches the producer's. A different or unavailable
+runtime is marked unavailable; a numerical discrepancy with matching
+identity is a per-scene `mismatch`, with the differing-row count and maximum
+pixel discrepancy, and does not erase other scene results. Tampered archives
+or mismatched observation keys still stop the integrity check. An old run
+without the file remains unavailable; there is no inverse-undistortion,
+backfill, replay, or reassignment of an old result.
 
 ## Result-independent validation
 
@@ -30,7 +35,8 @@ interpreter and distinct `pytest --basetemp` roots. All 28 existing files under
 their `work/work` result directories matched byte for byte, including the
 corrected views, raw correspondences, SQLite database, frequency, orbit/points,
 and paired reprojection residuals. The only added output was the raw Eq. (4)
-archive. Checkpoint envelopes encode the extra artifact and run provenance and
+archive; this comparison was repeated after adding the OpenCV identity.
+Checkpoint envelopes encode the extra artifact and run provenance and
 are not expected to match. See the [comparison record](../artifacts/gate_e/eq4_archive_synthetic_differential.json).
 
 This is synthetic worker-plumbing and dataflow evidence, not an end-to-end

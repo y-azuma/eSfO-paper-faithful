@@ -36,6 +36,7 @@ from .provenance import (
 )
 from .reference_colmap import ColmapCommandExit, execute_known_correspondences, validate_known_correspondences
 from .reference_graph import build_reference_graph
+from .topspin_coordinate_audit import opencv_coordinate_runtime_identity
 from .topspin_input import (
     TOPSPIN_SCENES, VerifiedTopspinScene, inspect_topspin_scene, load_topspin_scene,
 )
@@ -89,6 +90,7 @@ def _write_raw_eq4_observations(path: Path, observations: Sequence[TrackObservat
         event_counts=np.fromiter((item.event_count for item in observations), np.int64, count=count),
         time_ms=np.fromiter((item.time_ms for item in observations), np.float64, count=count),
         xy=np.asarray([(item.x, item.y) for item in observations], dtype=np.float64).reshape(-1, 2),
+        opencv_runtime_json=np.asarray(json.dumps(opencv_coordinate_runtime_identity(), sort_keys=True)),
     )
 
 

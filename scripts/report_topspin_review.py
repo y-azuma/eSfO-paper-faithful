@@ -15,7 +15,7 @@ from typing import Any
 import numpy as np
 
 from esfo.colmap import (
-    MAX_IMAGE_ID, _DEGENERATE_TWO_VIEW_CONFIG, _POSITIVE_TWO_VIEW_CONFIGS,
+    MAX_IMAGE_ID, OPENCV_VERSION, _DEGENERATE_TWO_VIEW_CONFIG, _POSITIVE_TWO_VIEW_CONFIGS,
     _TWO_VIEW_MIN_NUM_INLIERS, Calibration, image_ids_to_pair_id, undistort_points,
 )
 from esfo.config import REFERENCE_FRONTEND
@@ -314,6 +314,35 @@ def _track_ages(worker: Path, frontend: dict[str, Any] | None) -> dict[str, Any]
     }
 
 
+def _opencv_archive_runtime(field: np.ndarray) -> dict[str, str]:
+    def unique_object(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("duplicate OpenCV runtime metadata key")
+        return result
+
+    if field.shape != () or field.dtype.kind != "U" or field.dtype.itemsize > 4096:
+        raise ValueError("invalid archived OpenCV runtime field")
+    runtime = json.loads(field.item(), object_pairs_hook=unique_object)
+    expected = {"schema", "opencv_version", "native_sha256", "system", "machine"}
+    if (not isinstance(runtime, dict) or set(runtime) != expected
+            or any(not isinstance(value, str) for value in runtime.values())
+            or runtime["schema"] != "esfo-opencv-coordinate-runtime-v1"
+            or runtime["opencv_version"] != OPENCV_VERSION
+            or not re.fullmatch(r"[0-9a-f]{64}", runtime["native_sha256"])
+            or any(not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", runtime[key]) for key in ("system", "machine"))):
+        raise ValueError("invalid archived OpenCV runtime metadata")
+    return runtime
+
+
+def _local_opencv_runtime_identity() -> dict[str, str]:
+    # Reading a legacy run without raw archives requires no newer worker
+    # module or OpenCV extension in its analysis environment.
+    from esfo.topspin_coordinate_audit import opencv_coordinate_runtime_identity
+
+    return opencv_coordinate_runtime_identity()
+
+
 def _raw_eq4_audit(
     worker: Path, frontend: dict[str, Any] | None, input_record: dict[str, Any] | None,
 ) -> dict[str, Any]:
@@ -332,10 +361,13 @@ def _raw_eq4_audit(
     raw_path, raw_id = _verified_stage_output(worker, f"work/02_frontend/{key}.npz", frontend, key)
     corrected_path, corrected_id = _verified_stage_output(worker, "work/02_frontend/views.npz", frontend, "views")
     fields = ("track_ids", "window_indices", "event_counts", "time_ms", "xy")
+    runtime_key = "opencv_runtime_json"
     with np.load(raw_path, allow_pickle=False) as raw:
-        if sorted(raw.files) != sorted(fields):
+        expected = (*fields, runtime_key) if runtime_key in raw.files else fields
+        if sorted(raw.files) != sorted(expected):
             raise ValueError("invalid raw Eq. (4) archive fields")
         ids, windows, event_counts, times, xy = (raw[name] for name in fields)
+        archived_runtime = _opencv_archive_runtime(raw[runtime_key]) if runtime_key in raw.files else None
     with np.load(corrected_path, allow_pickle=False) as corrected:
         if sorted(corrected.files) != ["offsets", "track_ids", "xy"]:
             raise ValueError("invalid corrected Eq. (4) archive fields")
@@ -358,22 +390,61 @@ def _raw_eq4_audit(
     if (not np.array_equal(ids, corrected_ids) or not np.array_equal(windows, expected_windows)
             or not np.array_equal(times, windows * REFERENCE_FRONTEND.track_window_ms)):
         raise ValueError("raw and corrected Eq. (4) archive keys or times differ")
+    if np.any((windows[:-1] == windows[1:]) & (ids[:-1] >= ids[1:])):
+        raise ValueError("raw Eq. (4) track IDs are not strictly ordered within a window")
 
+    def verify_archives() -> None:
+        _verified(raw_path, raw_id)
+        _verified(corrected_path, corrected_id)
+
+    if archived_runtime is None:
+        verify_archives()
+        return _unavailable("opencv_runtime_not_archived_by_worker")
+    try:
+        local_runtime = _local_opencv_runtime_identity()
+    except (ImportError, OSError, ValueError):
+        verify_archives()
+        return _unavailable("opencv_runtime_unavailable_locally")
+    if archived_runtime != local_runtime:
+        verify_archives()
+        return _unavailable("opencv_build_differs_from_worker")
+
+    differing_observations = 0
+    max_correction_residual = 0.0
     for start, end in zip(offsets[:-1], offsets[1:]):
         if start == end:
             continue
-        if np.any(np.diff(ids[start:end]) <= 0):
-            raise ValueError("raw Eq. (4) track IDs are not strictly ordered within a window")
         # Repeat exactly the worker's per-window call, never use the stored
         # comparison to alter either data stream or rerun the event frontend.
         recomputed = undistort_points(xy[start:end], calibration)
-        if not np.array_equal(recomputed.view(np.uint64), corrected_xy[start:end].view(np.uint64)):
-            raise ValueError("saved Eq. (4) correction differs from pinned undistortion")
+        saved = corrected_xy[start:end]
+        different = np.any(recomputed.view(np.uint64) != saved.view(np.uint64), axis=1)
+        if np.any(different):
+            differing_observations += int(np.count_nonzero(different))
+            errors = np.hypot(*(recomputed[different] - saved[different]).T)
+            if not np.all(np.isfinite(errors)):
+                raise ValueError("non-finite correction residual in raw Eq. (4) audit")
+            max_correction_residual = max(max_correction_residual, float(np.max(errors)))
+    verify_archives()
+    provenance = {
+        "artifacts": {"raw_eq4_observations": raw_id, "views": corrected_id},
+        "calibration_sha256": canonical_hash(inputs["calibration"]),
+        "opencv_runtime": archived_runtime,
+        "interpretation": "paired pixel-coordinate audit only; not tracking or reconstruction accuracy",
+    }
+    if differing_observations:
+        return {
+            "status": "mismatch", "scope": "checkpoint_verified_raw_to_fixed_undistorted_eq4",
+            "value": {
+                "observation_count": count,
+                "bitwise_differing_observation_count": differing_observations,
+                "max_correction_residual_px": max_correction_residual,
+            },
+            **provenance,
+        }
     shifts = np.hypot(*(corrected_xy - xy).T)
     if not np.all(np.isfinite(shifts)):
         raise ValueError("non-finite shift in raw Eq. (4) audit")
-    _verified(raw_path, raw_id)
-    _verified(corrected_path, corrected_id)
     nonempty_windows = int(np.count_nonzero(np.diff(offsets)))
     return {
         "status": "available", "scope": "checkpoint_verified_raw_to_fixed_undistorted_eq4",
@@ -383,9 +454,7 @@ def _raw_eq4_audit(
             "mean_undistortion_shift_px": float(np.mean(shifts)) if count else None,
             "max_undistortion_shift_px": float(np.max(shifts)) if count else None,
         },
-        "artifacts": {"raw_eq4_observations": raw_id, "views": corrected_id},
-        "calibration_sha256": canonical_hash(inputs["calibration"]),
-        "interpretation": "paired pixel-coordinate audit only; not tracking or reconstruction accuracy",
+        **provenance,
     }
 
 

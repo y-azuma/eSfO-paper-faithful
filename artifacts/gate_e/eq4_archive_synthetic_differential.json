@@ -4,6 +4,13 @@
   "public_data_used": false,
   "test": "tests/test_topspin_worker.py::test_success_preserves_exact_artifacts_and_distortion",
   "runtime": {"python": "3.10.6", "opencv": "4.9.0", "numpy": "1.26.4"},
+  "opencv_runtime_identity": {
+    "schema": "esfo-opencv-coordinate-runtime-v1",
+    "opencv_version": "4.9.0",
+    "native_sha256": "c9ec1c8af131760b94d61748657046c7dee5f781f82a545d5babf8fb67848f46",
+    "system": "Darwin",
+    "machine": "arm64"
+  },
   "stage_outputs_compared": 28,
   "all_previous_stage_outputs_byte_identical": true,
   "stage_output_sha256_manifest_canonical_hash": "503bd3a72e0bdf462c49962103f0b7ecfcfdadda131740af214c129aab2b0e20",
@@ -16,7 +23,7 @@
     "07_optimization/orbit_and_points.npz": "e54c07629413a74bed4787362b586266b0d4ceb9129c96925dc42160fd30d0f9"
   },
   "added_stage_output_sha256": {
-    "02_frontend/raw_eq4_observations.npz": "888dd3b11491b4b3e645d3b4a5800046078aed884562a2de4a3b20c8d43ee5fe"
+    "02_frontend/raw_eq4_observations.npz": "3a7ac82d728253f280b6b7f721220ecff3096f986b50068985892ce574e58665"
   },
   "removed_stage_outputs": [],
   "uncompared": "Stage records and scene envelope carry run-specific provenance and the new archive identity. The fixture injects synthetic front-end observations and simulates COLMAP process output; this is not a real detector, Linux COLMAP, or public-data validation."
