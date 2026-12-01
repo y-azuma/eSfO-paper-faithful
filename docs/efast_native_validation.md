@@ -44,9 +44,12 @@ reference implementation, not a claim of identity with the authors' build.
    and raw COLMAP input. Timing is reported by stage, not extrapolated to
    TOPSPIN. `--efast-only` measures/exercises the detector only.
 3. Run the native guarded worker with the same D-016 synthetic fixture and
-   compare to the archived Python worker. Keep container/timing metadata
-   distinct from observations, COLMAP products and final estimates. Report
-   any discrepancy rather than changing a tolerance after seeing a result.
+   compare to the archived Python worker with
+   `python -m scripts.compare_efast_native_sidecar --python-attempt <archive> --native-attempt <new>`.
+   This validates the checkpoint chains, then checks exact COLMAP inputs,
+   logical SQLite tables, model files, diagnostics and numerical arrays
+   independently of container and timing metadata. Report any discrepancy
+   rather than changing a tolerance after seeing a result.
 4. Request independent review with code and evidence identities. Keep the
    public-data gate closed for this branch until the review and scope are
    explicitly recorded.
