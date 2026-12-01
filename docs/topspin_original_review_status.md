@@ -50,6 +50,14 @@ at the existing result directory. The default refuses unfinished batches;
 `--allow-partial` explicitly permits a checkpoint-verified interim snapshot.
 The reporter never launches, resumes or modifies an attempt.
 
+The terminal reporter also includes hash-verified counts from each completed
+front-end checkpoint (including clusters, tracks, merged tracks and overlap),
+and hashes the saved COLMAP import text and database before and after checking
+their correspondence rows and geometric inliers. Files preserved from a
+failed stage are marked `forensic_uncheckpointed_saved_artifacts`, not stage
+outputs. A missing, partial or invalid file is never counted as zero inliers.
+The linked interim snapshot remains unchanged and predates these fields.
+
 Summarize each completed front end's checkpoint-verified track ages even
 if the back end failed. They are first-to-last associated-event spans,
 not verified uninterrupted tracking. Compare COLMAP and periodic-orbit

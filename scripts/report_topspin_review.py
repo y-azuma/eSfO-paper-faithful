@@ -3,13 +3,21 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
+from contextlib import closing
 import json
 from pathlib import Path
 import re
+import sqlite3
+import struct
 from typing import Any
 
 import numpy as np
 
+from esfo.colmap import (
+    MAX_IMAGE_ID, _DEGENERATE_TWO_VIEW_CONFIG, _POSITIVE_TWO_VIEW_CONFIGS,
+    _TWO_VIEW_MIN_NUM_INLIERS, image_ids_to_pair_id,
+)
 from esfo.evaluation import summarize_residuals
 from esfo.provenance import canonical_hash, file_identity
 from esfo.stages import STAGE_CHECKPOINT_SCHEMA, STAGE_RECORD_SCHEMA, make_stage_fingerprint
@@ -97,6 +105,190 @@ def _unavailable(reason: str) -> dict[str, Any]:
     return {"status": "unavailable", "reason": reason, "value": None}
 
 
+_FRONTEND_COUNTS = (
+    "event_count", "corner_count", "density_kept_corner_count", "hdbscan_noise_count",
+    "cluster_count", "track_count", "observation_count", "merged_track_count",
+    "temporally_overlapping_cluster_pair_count", "temporally_overlapping_track_count",
+    "logical_window_count",
+)
+_COLMAP_DIRECTORY = "work/03_colmap_execute"
+_PAIR_HEADER = re.compile(rb"window_([0-9]{6,10})\.png window_([0-9]{6,10})\.png\n")
+_MATCH_LINE = re.compile(rb"(0|[1-9][0-9]{0,9}) (0|[1-9][0-9]{0,9})\n")
+_FEATURE_ROW = struct.Struct("<II")  # COLMAP x86-64 uint32 feature-index rows.
+
+
+def _frontend_counts(worker: Path, frontend: dict[str, Any] | None) -> dict[str, Any]:
+    if frontend is None:
+        return _unavailable("no_verified_completed_frontend")
+    path, identity = _verified_stage_output(worker, "work/02_frontend/frontend.json", frontend, "frontend")
+    data = _read_object(path)
+    if canonical_hash(data) != canonical_hash(frontend["diagnostics"]):
+        raise ValueError("frontend diagnostic differs from completed checkpoint")
+    counts = {name: data[name] for name in _FRONTEND_COUNTS}
+    if (any(type(value) is not int or value < 0 for value in counts.values())
+            or counts["logical_window_count"] == 0
+            or not counts["hdbscan_noise_count"] <= counts["density_kept_corner_count"]
+            <= counts["corner_count"] <= counts["event_count"]
+            or not counts["merged_track_count"] <= counts["track_count"] <= counts["cluster_count"]
+            or counts["cluster_count"] > counts["density_kept_corner_count"] - counts["hdbscan_noise_count"]
+            or counts["temporally_overlapping_track_count"] > counts["track_count"]
+            or counts["temporally_overlapping_track_count"] > counts["temporally_overlapping_cluster_pair_count"]):
+        raise ValueError("invalid completed frontend diagnostic counts")
+    return {"status": "available", "scope": "checkpoint_verified_frontend", "value": counts,
+            "artifact": identity}
+
+
+def _keypoint_counts(connection: sqlite3.Connection, windows: int, observations: int) -> dict[int, int]:
+    # Require unique, indexed image or pair IDs; an arbitrary view or partial
+    # SQL schema is not evidence for the frozen COLMAP database format.
+    tables = {name: kind for name, kind in connection.execute("SELECT name,type FROM sqlite_master")}
+    for table, key in (("images", "image_id"), ("keypoints", "image_id"), ("matches", "pair_id"),
+                       ("two_view_geometries", "pair_id")):
+        if tables.get(table) != "table" or [row[1] for row in connection.execute(
+            f"PRAGMA table_info({table})",
+        ) if row[5]] != [key]:
+            raise ValueError("invalid COLMAP diagnostic table structure")
+    expected_id = 1
+    counts = {}
+    for image, name, count, cols, size, data_type in connection.execute(
+        "SELECT i.image_id, i.name, k.rows, k.cols, length(k.data), typeof(k.data) "
+        "FROM images i LEFT JOIN keypoints k USING(image_id) ORDER BY i.image_id",
+    ):
+        if (type(image) is not int or image != expected_id or name != f"window_{expected_id:06d}.png"
+                or type(count) is not int or not 0 <= count <= observations or type(cols) is not int or cols != 2
+                or size != count * 8 or data_type != "blob"):
+            raise ValueError("invalid COLMAP diagnostic image or keypoint row")
+        counts[image] = count
+        expected_id += 1
+    if len(counts) != windows or sum(counts.values()) != observations or connection.execute(
+        "SELECT COUNT(*) FROM keypoints",
+    ).fetchone()[0] != windows:
+        raise ValueError("saved COLMAP keypoint counts differ from frontend")
+    return counts
+
+
+def _raw_pairs(path: Path, keypoint_counts: dict[int, int]):
+    """Stream ordered generated nonempty pairs, never materialize a scene graph."""
+    with path.open("rb") as stream:
+        previous = 0
+        while (line := stream.readline(64)):
+            header = _PAIR_HEADER.fullmatch(line)
+            if header is None:
+                raise ValueError("invalid raw correspondence pair header")
+            left, right = (int(number) for number in header.groups())
+            if (not 0 < left < right < MAX_IMAGE_ID or right not in keypoint_counts
+                    or line != f"window_{left:06d}.png window_{right:06d}.png\n".encode()):
+                raise ValueError("raw correspondence references an invalid window")
+            pair_id = image_ids_to_pair_id(left, right)
+            if pair_id <= previous:
+                raise ValueError("raw correspondence pair order is invalid")
+            previous = pair_id
+            data = bytearray()
+            used_left, used_right = set(), set()
+            while (line := stream.readline(64)) != b"\n":
+                match = _MATCH_LINE.fullmatch(line)
+                if match is None:
+                    raise ValueError("invalid raw correspondence feature row")
+                a, b = (int(number) for number in match.groups())
+                if (a >= min(keypoint_counts[left], 2 ** 32) or b >= min(keypoint_counts[right], 2 ** 32)
+                        or a in used_left or b in used_right):
+                    raise ValueError("raw correspondence has invalid or repeated indices")
+                used_left.add(a)
+                used_right.add(b)
+                data.extend(_FEATURE_ROW.pack(a, b))
+            if not data:
+                raise ValueError("raw correspondence pair has no rows")
+            yield pair_id, data
+
+
+def _count_saved_colmap(raw: Path, database: Path, frontend: dict[str, int]) -> dict[str, Any]:
+    # Do not interpret a journal-dependent database through immutable=1. No
+    # writer may be active when this terminal-only audit is called.
+    for suffix in ("-wal", "-shm", "-journal"):
+        journal = database.with_name(database.name + suffix)
+        if journal.exists() or journal.is_symlink():
+            raise ValueError("saved COLMAP database has a journal sidecar")
+    with closing(sqlite3.connect(database.as_uri() + "?mode=ro&immutable=1", uri=True)) as connection:
+        connection.execute("PRAGMA query_only=ON")
+        connection.execute("PRAGMA trusted_schema=OFF")
+        counts = _keypoint_counts(connection, frontend["logical_window_count"], frontend["observation_count"])
+        records = iter(connection.execute(
+            "SELECT m.pair_id, m.rows, m.cols, m.data, g.rows, g.cols, g.data, g.config "
+            "FROM matches m LEFT JOIN two_view_geometries g USING(pair_id) ORDER BY m.pair_id",
+        ))
+        pairs = rows = maximum = verified = 0
+        configs = Counter()
+        for pair_id, raw_bytes in _raw_pairs(raw, counts):
+            record = next(records, None)
+            count = len(raw_bytes) // _FEATURE_ROW.size
+            if (record is None or any(type(x) is not int for x in record[:3])
+                    or not isinstance(record[3], bytes) or record[:4] != (pair_id, count, 2, raw_bytes)):
+                raise ValueError("SQLite raw correspondences differ from saved importer input")
+            inlier_count, cols, inlier_bytes, config = record[4:]
+            if (type(inlier_count) is not int or not 0 <= inlier_count <= count
+                    or type(cols) is not int or cols != 2 or type(config) is not int):
+                raise ValueError("missing or malformed two-view geometry row")
+            if inlier_count == 0:
+                if config != _DEGENERATE_TWO_VIEW_CONFIG or inlier_bytes not in (None, b""):
+                    raise ValueError("invalid zero-inlier geometry row")
+            else:
+                if (config not in _POSITIVE_TWO_VIEW_CONFIGS or inlier_count < _TWO_VIEW_MIN_NUM_INLIERS
+                        or not isinstance(inlier_bytes, bytes)
+                        or len(inlier_bytes) != inlier_count * _FEATURE_ROW.size):
+                    raise ValueError("invalid positive-inlier geometry row")
+                inliers = set(_FEATURE_ROW.iter_unpack(inlier_bytes))
+                if len(inliers) != inlier_count or not inliers.issubset(_FEATURE_ROW.iter_unpack(raw_bytes)):
+                    raise ValueError("geometry inliers are not unique raw correspondences")
+            pairs += 1
+            rows += count
+            maximum = max(maximum, count)
+            verified += inlier_count
+            configs[int(config)] += 1
+        if next(records, None) is not None or connection.execute(
+            "SELECT COUNT(*) FROM two_view_geometries",
+        ).fetchone()[0] != pairs:
+            raise ValueError("SQLite contains image pairs absent from saved importer input")
+    return {"raw_pair_count": pairs, "raw_correspondence_row_count": rows, "max_raw_rows_per_pair": maximum,
+            "verified_inlier_row_count": verified, "two_view_configuration_pair_counts": dict(sorted(configs.items()))}
+
+
+def _saved_colmap_diagnostics(
+    worker: Path, frontend: dict[str, Any], colmap_execute: dict[str, Any] | None, *, cleanup_confirmed: bool,
+) -> dict[str, Any]:
+    if not cleanup_confirmed:
+        return _unavailable("container_cleanup_not_confirmed")
+    if frontend["status"] != "available":
+        return _unavailable("no_verified_completed_frontend")
+    relative_paths = {"matches": f"{_COLMAP_DIRECTORY}/all_pairs.txt", "database": f"{_COLMAP_DIRECTORY}/database.db"}
+    if colmap_execute is not None:
+        assets = {key: _verified_stage_output(worker, path, colmap_execute, key)
+                  for key, path in relative_paths.items()}
+        scope = "checkpoint_linked_saved_artifacts"
+    else:
+        scope = "forensic_uncheckpointed_saved_artifacts"
+        try:
+            paths = {key: _regular(worker / relative) for key, relative in relative_paths.items()}
+            if not all(path.is_file() for path in paths.values()):
+                return _unavailable("saved_colmap_artifact_missing")
+            assets = {key: (path, _without_paths(file_identity(path))) for key, path in paths.items()}
+        except (OSError, ValueError):
+            return _unavailable("saved_colmap_artifact_not_readable")
+    try:
+        value = _count_saved_colmap(assets["matches"][0], assets["database"][0], frontend["value"])
+    except (OSError, sqlite3.Error, ValueError):
+        return _unavailable("saved_colmap_artifact_invalid_or_incomplete")
+    try:
+        for path, identity in assets.values():
+            _verified(path, identity)
+    except (OSError, ValueError):
+        if colmap_execute is None:
+            return _unavailable("saved_colmap_artifact_changed")
+        raise
+    return {"status": "available", "scope": scope, "value": value,
+            "artifacts": {key: identity for key, (_, identity) in assets.items()},
+            "interpretation": "saved importer and geometry tables only; not stage success or a reconstruction metric"}
+
+
 def _track_ages(worker: Path, frontend: dict[str, Any] | None) -> dict[str, Any]:
     if frontend is None:
         return _unavailable("no_verified_completed_frontend")
@@ -178,6 +370,8 @@ def report(run_root: Path, *, allow_partial: bool = False) -> dict[str, Any]:
                                   if key in failure} if failure is not None else None,
                 "container_cleanup_confirmed": None,
                 "signed_frequency_hz": None,
+                "frontend_diagnostics": _unavailable("scene_not_terminal"),
+                "colmap_saved_diagnostics": _unavailable("scene_not_terminal"),
                 "track_age": _unavailable("scene_not_terminal"),
                 "fig10_style_matched_reprojection": _unavailable("scene_not_terminal")}
         if status in {"completed", "failed"}:
@@ -191,6 +385,11 @@ def report(run_root: Path, *, allow_partial: bool = False) -> dict[str, Any]:
             item["container_cleanup_confirmed"] = row["blocks_next_scene"] is False
             if status == "completed" and item["container_cleanup_confirmed"]:
                 item["signed_frequency_hz"] = row["signed_frequency_hz"]
+            item["frontend_diagnostics"] = _frontend_counts(worker, checkpoints.get("frontend"))
+            item["colmap_saved_diagnostics"] = _saved_colmap_diagnostics(
+                worker, item["frontend_diagnostics"], checkpoints.get("colmap_execute"),
+                cleanup_confirmed=item["container_cleanup_confirmed"],
+            )
             item["track_age"] = _track_ages(worker, checkpoints.get("frontend"))
             item["fig10_style_matched_reprojection"] = (
                 _matched(worker, checkpoints["optimization"])
