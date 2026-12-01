@@ -97,3 +97,16 @@ Python run and 609.00 s in the native run (55.62 s shorter on this fixture).
 These were separate runs, not a controlled repeated timing benchmark.
 The native container was removed and its peak cgroup memory was
 591,605,760 bytes. The original public-data execution was not changed.
+
+## Independent review disposition
+
+On 2026-12-01, Claude Code reviewed `c53940e` and the evidence commit
+`537ad5f`, verified both evidence hashes, and approved method equivalence
+with no blocking findings. The reviewer also ran an independent set of
+small synthetic corner and SAE checks. This decision covers only the
+tested implementation and evidence, not any public-data execution.
+
+If a new build changes the extension hash, recheck at least the external
+oracle and D-016 front-end equality before any public-data use. A future
+public run must record its own reviewed revision and scope; the ongoing
+Python run and its eventual results retain their original revision.
