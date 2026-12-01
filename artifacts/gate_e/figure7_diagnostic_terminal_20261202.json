@@ -1,0 +1,192 @@
+{
+  "code_identity": {
+    "git_dirty": false,
+    "git_revision": "e13b83a691bd5a42e1f1b57ef5d1b4992c483489",
+    "source_tree_sha256": "3a15fdcfbb9ddc7df383d02fd84a044647a14652912b71f7b5f57600a3552461"
+  },
+  "dataset_attribution": {
+    "concept_doi": "10.5281/zenodo.10884693",
+    "creators": [
+      "Ethan Elms",
+      "Yasir Latif",
+      "Tae Ha Park",
+      "Tat-Jun Chin"
+    ],
+    "dataset": "TOPSPIN",
+    "input_transformation": "lossless events.csv-to-events.npz conversion",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "record_url": "https://zenodo.org/records/10884694",
+    "version_doi": "10.5281/zenodo.10884694"
+  },
+  "failure_counts": {
+    "colmap_method_failure": 1
+  },
+  "figure_scope": {
+    "fig10": "exploratory matched residuals on the same pixels; not external accuracy",
+    "fig7": "single paper-named scene; complete-archive tracking and reconstruction diagnostic, not the paper's plotted revolution or a quantitative reproduction",
+    "track_age": "exploratory last minus first associated corner; not continuous visibility"
+  },
+  "image_id": "sha256:84159f3fdbfb9c5330e87f70a68b03df8ff58077aca071cd0420f7f8f6b11436",
+  "ledger": {
+    "sha256": "c88c3b06974f79cf191b9392dbdcba6ce6a6f5e50da8af7bf7cba15097f6a3ae",
+    "size_bytes": 4533
+  },
+  "metric_scene_counts": {
+    "fig10_style_matched_reprojection": 0,
+    "track_age": 1
+  },
+  "partial": false,
+  "scene_denominator": 1,
+  "scene_order": [
+    "hubble-diagonal-fast"
+  ],
+  "scenes": {
+    "hubble-diagonal-fast": {
+      "cgroup_memory_peak_bytes": 3325227008,
+      "colmap_saved_diagnostics": {
+        "artifacts": {
+          "database": {
+            "sha256": "238fd60abdba36a69ddd3ef9c72dbd2616bcc02bb5739e6fcd8ae9fbbd1df35f",
+            "size_bytes": 7237632
+          },
+          "matches": {
+            "sha256": "9f5bdb995f6343d92add5882634e66372f750bd71ee6b50823601119b9ef5672",
+            "size_bytes": 6004580
+          }
+        },
+        "interpretation": "saved importer and geometry tables only; not stage success or a reconstruction metric",
+        "scope": "forensic_uncheckpointed_saved_artifacts",
+        "status": "available",
+        "value": {
+          "max_raw_rows_per_pair": 12,
+          "raw_correspondence_row_count": 226275,
+          "raw_pair_count": 137817,
+          "two_view_configuration_pair_counts": {
+            "1": 137817
+          },
+          "verified_inlier_row_count": 0
+        }
+      },
+      "container_cleanup_confirmed": true,
+      "elapsed_s": 41.363704070001404,
+      "fig10_style_matched_reprojection": {
+        "reason": "no_verified_successful_reconstruction",
+        "status": "unavailable",
+        "value": null
+      },
+      "first_failure": {
+        "code": "colmap_method_failure",
+        "detail_code": "no_verified_pairs",
+        "stage": "colmap"
+      },
+      "frontend_diagnostics": {
+        "artifact": {
+          "sha256": "2e360c3d7adddac83ef6f375c36f3445c8439cc6801c83a0f3388b15df37b128",
+          "size_bytes": 1367
+        },
+        "scope": "checkpoint_verified_frontend",
+        "status": "available",
+        "value": {
+          "cluster_count": 1792,
+          "corner_count": 1079393,
+          "density_kept_corner_count": 440151,
+          "event_count": 20674726,
+          "hdbscan_noise_count": 41737,
+          "logical_window_count": 1998,
+          "merged_track_count": 253,
+          "observation_count": 12910,
+          "temporally_overlapping_cluster_pair_count": 27,
+          "temporally_overlapping_track_count": 19,
+          "track_count": 1291
+        }
+      },
+      "raw_eq4_coordinate_audit": {
+        "artifacts": {
+          "raw_eq4_observations": {
+            "sha256": "d7cc7139d09895636d3b195611497294ca2ad91a72536dac290e902a556623bb",
+            "size_bytes": 622016
+          },
+          "views": {
+            "sha256": "9640eaf10986422047602f5bc896a9aa73d00477ba371d4b83b89b3de889c2cb",
+            "size_bytes": 326586
+          }
+        },
+        "calibration_sha256": "479b44992800124bdb3b387faabab46f2b35982101fe781d4b3768324f6d78f0",
+        "interpretation": "paired pixel-coordinate audit only; not tracking or reconstruction accuracy",
+        "opencv_runtime": {
+          "machine": "x86_64",
+          "native_sha256": "856e42aa0f8353c4363afd2082e38e0ed5c1666d2432a4ef5d14fdaf55741ebf",
+          "opencv_version": "4.9.0",
+          "schema": "esfo-opencv-coordinate-runtime-v1",
+          "system": "Linux"
+        },
+        "scope": "checkpoint_verified_raw_to_fixed_undistorted_eq4",
+        "status": "available",
+        "value": {
+          "empty_window_count": 0,
+          "max_undistortion_shift_px": 13.66091571320825,
+          "mean_undistortion_shift_px": 3.386120062994011,
+          "nonempty_window_count": 1998,
+          "observation_count": 12910
+        }
+      },
+      "signed_frequency_hz": null,
+      "status": "failed",
+      "track_age": {
+        "artifact": {
+          "sha256": "44ac8b880a82bc76975d4032c690d0787547c8bddc9b3d5243cff7edce7d41e9",
+          "size_bytes": 21182
+        },
+        "mean_s": 0.2708923539891558,
+        "quantiles_s": {
+          "p0": 0.008631000000000312,
+          "p100": 7.606188000000002,
+          "p25": 0.06734050000000207,
+          "p50": 0.147875,
+          "p75": 0.26720099999999913,
+          "p90": 0.5538159999999989,
+          "p95": 0.989653000000003
+        },
+        "status": "available",
+        "track_count": 1291,
+        "unit": "seconds"
+      }
+    }
+  },
+  "schema": "esfo-topspin-figure7-report-v1",
+  "scope": "figure7",
+  "status_counts": {
+    "completed": 0,
+    "failed": 1,
+    "pending": 0,
+    "running": 0
+  },
+  "summary": {
+    "sha256": "0bd80f78012312cdc42c2b09c6819eb88dafaa23a40f9c454e4f8e38594b66d0",
+    "size_bytes": 4701
+  },
+  "terminal": true,
+  "unavailable_metrics": {
+    "cad_icp_error_mm": {
+      "reason": "no_authenticated_reference",
+      "status": "unavailable",
+      "value": null
+    },
+    "exact_plot_only_paper_statistics": {
+      "reason": "no_authenticated_reference",
+      "status": "unavailable",
+      "value": null
+    },
+    "frequency_error": {
+      "reason": "no_authenticated_reference",
+      "status": "unavailable",
+      "value": null
+    },
+    "rotation_axis_error": {
+      "reason": "no_authenticated_reference",
+      "status": "unavailable",
+      "value": null
+    }
+  }
+}
