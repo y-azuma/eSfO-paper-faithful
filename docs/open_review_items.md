@@ -30,3 +30,27 @@ reviewed worker retains corrected means only; do not rerun these scenes to
 backfill the raw observations. Any added audit storage must be reviewed and
 must not change the method. The full scope remains blocked until the fixed
 three-scene summary has been reviewed and its hash separately authorized.
+
+The original Camera and Hubble attempts record `colmap_execution_failure`
+because the pinned mapper returned 1. The preserved database and logs show a
+more specific **method outcome**: the imported pairs yielded no
+geometrically verified inliers. Do not overwrite the original ledger or
+change the first-failure stage. Before a future public run, independently
+review the narrow precedence refinement in `esfo/reference_colmap.py`:
+only the pinned mapper's exact empty-graph diagnostic and exit 1, an empty
+model output directory, and a database whose imported pair and row totals
+agree with input and whose complete geometry table is degenerate, warrant
+`colmap_method_failure` (`no_verified_pairs`). The original process exit is
+retained in the exception cause and message. Missing or contradictory
+evidence keeps the execution failure. Commands, thresholds, ordering,
+attempt counts and continue/stop behavior do not change. This corresponds to
+the COLMAP 3.9.1 [mapper's empty-cache branch](https://github.com/colmap/colmap/blob/3.9.1/src/colmap/controllers/incremental_mapper.cc#L348-L351) and
+[CLI's no-sparse-model return](https://github.com/colmap/colmap/blob/e99036415ec0cf0f75c1d0b8d60fdd91af0d6c68/src/colmap/exe/sfm.cc#L264-L267).
+
+Claude Code reviewed the interim snapshot and the benchmark interpretation.
+The original fixed three must reach a terminal audited result before deciding
+whether any additional public run is useful. If none reconstruct, report it
+as a failure of this frozen interpretation, not as a refutation of the paper.
+If the planned 72-scene run is not pursued, record the decision and why in
+the decision log after terminal evidence is available. No replay or threshold
+change is justified by the interim results.

@@ -131,7 +131,8 @@ def _new_database(path):
 def synthetic_colmap(monkeypatch):
     calls = []
 
-    def install(*, no_model=False, invalid_matches=False):
+    def install(*, no_model=False, invalid_matches=False, mapper_exit=0,
+                degenerate_geometry=False, incomplete_geometry=False):
         def runner(argv, log):
             command = argv[1]
             calls.append(command)
@@ -153,13 +154,23 @@ def synthetic_colmap(monkeypatch):
                         "INSERT INTO matches VALUES (?,?,?,?)",
                         rows[:-1] if invalid_matches else rows,
                     )
+                    geometry = ([(pair_id, 0, 2, None, 1) for pair_id, *_ in rows]
+                                if degenerate_geometry else [(*row, 2) for row in rows])
                     connection.executemany(
                         "INSERT INTO two_view_geometries(pair_id,rows,cols,data,config) "
-                        "VALUES (?,?,?,?,2)",
-                        rows,
+                        "VALUES (?,?,?,?,?)", geometry[:-1] if incomplete_geometry else geometry,
                     )
             elif command == "mapper":
                 assert argv[argv.index("--Mapper.ba_refine_focal_length") + 1] == "0"
+                if mapper_exit:
+                    stderr = log.with_suffix(".stderr.txt")
+                    stderr.write_text(
+                        "W1201 03:28:12.868659 95 incremental_mapper.cc:349] "
+                        "No images with matches found in the database\n"
+                        "E1201 03:28:12.868829 94 sfm.cc:266] failed to create sparse model\n",
+                        encoding="utf-8",
+                    )
+                    raise worker.ColmapCommandExit(command, mapper_exit, stderr)
                 if not no_model:
                     model = output["--output_path"] / "0"
                     model.mkdir()
@@ -269,6 +280,11 @@ def test_success_preserves_exact_artifacts_and_distortion(
 @pytest.mark.parametrize(("flags", "failure_stage", "failure_code", "detail_code", "count"), [
     ({"no_model": True}, "colmap", "colmap_method_failure", "no_model", 3),
     ({"invalid_matches": True}, "colmap_validation", "colmap_validator_failure", "match_count_mismatch", 4),
+    ({"mapper_exit": 1, "degenerate_geometry": True}, "colmap", "colmap_method_failure", "no_verified_pairs", 3),
+    ({"mapper_exit": 1}, "colmap", "colmap_execution_failure", "ColmapCommandExit", 3),
+    ({"mapper_exit": 1, "degenerate_geometry": True, "incomplete_geometry": True},
+     "colmap", "colmap_execution_failure", "ColmapCommandExit", 3),
+    ({"mapper_exit": 2, "degenerate_geometry": True}, "colmap", "colmap_execution_failure", "ColmapCommandExit", 3),
 ])
 def test_first_colmap_failure_stops_and_preserves_completed_diagnostics(
     scene, tmp_path, synthetic_frontend, synthetic_colmap,

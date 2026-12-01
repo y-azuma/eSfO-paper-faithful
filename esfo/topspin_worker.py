@@ -34,7 +34,7 @@ from .pipeline import PipelineStage, StageExecution, run_reference_pipeline
 from .provenance import (
     atomic_write_json, canonical_hash, dependency_manifest, file_identity, source_tree_hash,
 )
-from .reference_colmap import execute_known_correspondences, validate_known_correspondences
+from .reference_colmap import ColmapCommandExit, execute_known_correspondences, validate_known_correspondences
 from .reference_graph import build_reference_graph
 from .topspin_input import (
     TOPSPIN_SCENES, VerifiedTopspinScene, inspect_topspin_scene, load_topspin_scene,
@@ -118,10 +118,7 @@ def _command_runner(executable: Path) -> Callable[[Sequence[str], Path], dict[st
         with stdout_path.open("wb") as stdout, stderr_path.open("wb") as stderr:
             result = subprocess.run(argv, stdout=stdout, stderr=stderr, check=False)
         if result.returncode != 0:
-            raise RuntimeError(
-                f"COLMAP {logical_argv[1]} exited with {result.returncode}; "
-                f"see {stderr_path.name}"
-            )
+            raise ColmapCommandExit(logical_argv[1], result.returncode, stderr_path)
         return {
             "argv": argv, "returncode": result.returncode,
             "stdout": file_identity(stdout_path), "stderr": file_identity(stderr_path),

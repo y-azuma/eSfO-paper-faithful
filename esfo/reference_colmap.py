@@ -2,17 +2,76 @@
 
 from __future__ import annotations
 
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
+import re
+import sqlite3
 from typing import Any, Callable, Sequence
 
 from .colmap import (
-    Calibration, ExtractedColmapModel, IndexedView, ModelSummary,
+    Calibration, ColmapPipelineError, ExtractedColmapModel, IndexedView, ModelSummary,
+    _DEGENERATE_TWO_VIEW_CONFIG,
     build_colmap_commands, build_model_converter_command, discover_sparse_models,
     extract_text_model, populate_known_camera_database, select_largest_model,
     validate_fixed_camera_database, validate_geometric_verification,
     validate_imported_raw_matches, write_matches_importer_file,
 )
+
+
+class ColmapCommandExit(RuntimeError):
+    """Nonzero exit after the pinned process was actually started."""
+
+    def __init__(self, command: str, returncode: int, stderr: Path) -> None:
+        self.command = command
+        self.returncode = returncode
+        self.stderr = stderr
+        super().__init__(f"COLMAP {command} exited with {returncode}; see {stderr.name}")
+
+
+def _mapper_exited_with_verified_empty_graph(
+    error: ColmapCommandExit, database: Path, models: Path, pair_count: int, raw_rows: int,
+) -> bool:
+    """Recognize only the pinned mapper's known empty-graph exit, after it runs."""
+    if error.command != "mapper" or error.returncode != 1 or pair_count <= 0 or raw_rows <= 0:
+        return False
+    try:
+        if (any(models.iterdir()) or not database.is_file()
+                or any(database.with_name(database.name + suffix).exists()
+                       for suffix in ("-wal", "-shm", "-journal"))):
+            return False
+        with error.stderr.open("rb") as log:
+            log.seek(max(0, error.stderr.stat().st_size - 8192))
+            lines = log.read(8192).rstrip().splitlines()
+        if (len(lines) < 2 or not re.fullmatch(
+                rb"W\d{4} .* incremental_mapper\.cc:349\] No images with matches found in the database",
+                lines[-2],
+        ) or not re.fullmatch(
+                rb"E\d{4} .* sfm\.cc:266\] failed to create sparse model", lines[-1],
+        )):
+            return False
+        # The pinned COLMAP process has exited, and there must be no journal.
+        # Query the finished DB read-only and never materialize the match blobs.
+        with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+            observed = db.execute("SELECT count(*), sum(rows) FROM matches").fetchone()
+            if observed != (pair_count, raw_rows):
+                return False
+            invalid = db.execute("""
+                SELECT EXISTS (
+                    SELECT 1 FROM matches AS m LEFT JOIN two_view_geometries AS g USING(pair_id)
+                    WHERE typeof(m.rows) <> 'integer' OR m.rows <= 0 OR m.cols IS NOT 2
+                       OR typeof(m.data) <> 'blob' OR length(m.data) <> m.rows * 8
+                       OR g.pair_id IS NULL OR g.rows IS NOT 0 OR g.cols IS NOT 2
+                       OR g.config IS NOT ? OR typeof(g.data) NOT IN ('null', 'blob')
+                       OR coalesce(length(g.data), 0) <> 0
+                ) OR EXISTS (
+                    SELECT 1 FROM two_view_geometries AS g LEFT JOIN matches AS m USING(pair_id)
+                    WHERE m.pair_id IS NULL
+                )
+            """, (_DEGENERATE_TWO_VIEW_CONFIG,)).fetchone()
+            return invalid == (0,)
+    except (OSError, sqlite3.Error):
+        return False
 
 
 @dataclass(frozen=True)
@@ -87,7 +146,14 @@ def execute_known_correspondences(
     )
     pair_count, raw_rows = write_matches_importer_file(matches, views)
     matched = run_command(plan.matches_importer, logs / "02_matches_importer")
-    mapped = run_command(plan.mapper, logs / "03_mapper")
+    try:
+        mapped = run_command(plan.mapper, logs / "03_mapper")
+    except ColmapCommandExit as error:
+        if _mapper_exited_with_verified_empty_graph(error, database, models, pair_count, raw_rows):
+            raise ColmapPipelineError(
+                "no_verified_pairs", f"{error}; imported pairs all had zero geometrically verified inliers",
+            ) from error
+        raise
     selected = select_largest_model(discover_sparse_models(models))
     converted = text_models / str(selected.directory_id)
     converted.mkdir()
