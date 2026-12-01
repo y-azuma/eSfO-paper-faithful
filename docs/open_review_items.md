@@ -35,8 +35,8 @@ The original Camera and Hubble attempts record `colmap_execution_failure`
 because the pinned mapper returned 1. The preserved database and logs show a
 more specific **method outcome**: the imported pairs yielded no
 geometrically verified inliers. Do not overwrite the original ledger or
-change the first-failure stage. Before a future public run, independently
-review the narrow precedence refinement in `esfo/reference_colmap.py`:
+change the first-failure stage. The narrow precedence refinement in
+`esfo/reference_colmap.py` is limited to the following case:
 only the pinned mapper's exact empty-graph diagnostic and exit 1, an empty
 model output directory, and a database whose imported pair and row totals
 agree with input and whose complete geometry table is degenerate, warrant
@@ -46,6 +46,18 @@ evidence keeps the execution failure. Commands, thresholds, ordering,
 attempt counts and continue/stop behavior do not change. This corresponds to
 the COLMAP 3.9.1 [mapper's empty-cache branch](https://github.com/colmap/colmap/blob/3.9.1/src/colmap/controllers/incremental_mapper.cc#L348-L351) and
 [CLI's no-sparse-model return](https://github.com/colmap/colmap/blob/e99036415ec0cf0f75c1d0b8d60fdd91af0d6c68/src/colmap/exe/sfm.cc#L264-L267).
+
+Claude Code independently reviewed the classification (`4f3710c`) and the
+archived diagnostic reporter (`ae0e2bd`) on 2026-12-01: there were no blocking
+findings and the reconstruction method was unchanged. On the Mac, 339 default
+tests passed and both opt-in synthetic tests passed separately (one Linux-only
+test remains skipped). Read-only checks against the recovered Camera and
+Hubble logs and databases confirmed the empty-graph diagnosis without
+rewriting either result. This code review does not authorize a public run.
+One non-blocking limitation remains: an attempt with verified pairs but no
+initializable model can still produce an unclassified mapper exit. Document
+that distinction in the terminal report if observed; do not infer it from
+an exit code, change mapper settings, or replay the original attempt.
 
 Claude Code reviewed the interim snapshot and the benchmark interpretation.
 The original fixed three must reach a terminal audited result before deciding
