@@ -1,10 +1,9 @@
 # TOPSPIN diagnostic execution (Gate E)
 
-Implementation draft. This document is not approval to run TOPSPIN. The
-launcher refuses public execution until both reviews are recorded in a
-committed Gate D authorization. The three-scene review and the all-72
-evaluation have separate scopes; a second authorization binds the reviewed
-three-scene summary before the full scope can run.
+The launcher requires a committed Gate D authorization before executing its
+fixed three-scene review. The [current authorization](../artifacts/gate_d/gate_e_authorization.json)
+covers only those three scenes. A second authorization must bind their
+reviewed summary before the full 72-scene scope can run.
 
 ## Inputs and interpretation
 

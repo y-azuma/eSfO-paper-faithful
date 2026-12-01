@@ -1,0 +1,11 @@
+{
+  "schema": "esfo-gate-e-authorization-v1",
+  "review_head": "fcd939741d430e25d1874c3aafded937519f425d",
+  "codex_approved": true,
+  "claude_code_approved": true,
+  "scope": "fixed_three_scene_review_only",
+  "reviewed_on": "2026-12-01",
+  "independent_review": "Claude Code final E1/E2 and Gate D verdict, message 11",
+  "distorted_run_summary_sha256": "47834012f8d21707db1f9a72520d1577a4635a9c93425f7ebb367de875a12876",
+  "coordinate_audit_sha256": "699975ce64ff955243d9fb961497085adf53601c64a6bb9fab8c35d183f14b2d"
+}

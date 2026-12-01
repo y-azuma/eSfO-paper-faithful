@@ -1,15 +1,14 @@
 # Gate D integration and resource-evidence report
 
-Status: **independent review completed; changes requested before Gate E**.
-The reviewer accepted N6, the stage/resume design, and the existing N5
-diagnostic aggregation. The focused review approved E2 (LM termination
-reporting). E1 (distorted raw-event end-to-end evidence using the public
-worker) completed on the evidence host; final review is pending.
+Status: **Gate D approved; fixed three-scene Gate E review authorized**.
+The reviewer accepted N5, N6, the stage/resume design, E1 (distorted
+raw-event end-to-end evidence), and E2 (LM termination reporting). The
+committed [authorization](../artifacts/gate_d/gate_e_authorization.json)
+does not authorize the full 72-scene evaluation.
 
-This report covers only deterministic synthetic evidence. No TOPSPIN scene or
-other public-data result was executed, inspected, or used to choose a method,
-threshold, fixture, or acceptance rule. Gate E and all public TOPSPIN runs
-remain blocked until independent review accepts this evidence.
+This report covers only deterministic synthetic evidence. Before the Gate D
+decision, no TOPSPIN scene or other public-data result was executed, inspected,
+or used to choose a method, threshold, fixture, or acceptance rule.
 
 ## Evidence identity
 
@@ -199,6 +198,18 @@ and requested the E1-a post-run negative control above before approving
 Gate D. The reviewer also verified that an otherwise valid COLMAP
 execution without a model (e.g. too few verified tracks for initialization)
 must be reported as a method failure, not a validator failure.
+
+The final independent review of `fcd939741d430e25d1874c3aafded937519f425d`
+verified both evidence hashes, passed 288 tests (3 skipped), and independently
+reproduced the synthetic front-end counts and the 948 unmatched keypoints
+without re-running COLMAP or LM. Of those 948, 729 were noninteger Eq. (4)
+means and 219 were integer means outside the corresponding generator lattice.
+The reviewer approved E1, E2, and Gate D, with no blockers for the fixed
+three-scene review. The reviewed source and solver parameters remain unchanged.
+The baselined worker preserves corrected Eq. (4) coordinates, not the raw
+means; exporting the raw means for public-data post-run checks is a separate
+non-blocking audit follow-up, not evidence already collected by this worker.
+
 Regardless of approval, synthetic success does not establish public-data
 performance. A later public run must retain every failure in its denominator,
 must not change the frozen interpretation from observed TOPSPIN behavior, and
