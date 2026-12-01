@@ -1,0 +1,15 @@
+{
+  "schema": "esfo-review-v2-monitor-v1",
+  "outcome": "completed_with_unavailable_comparisons",
+  "reason": "terminal_evidence_verified",
+  "finished_at": "2026-12-02T02:25:08+09:00",
+  "image_id": "sha256:9a922845ad80ecd29244a84766639b1f7ca0810bf9465c04d2d63c99e5aa6e1a",
+  "revision": "22fece39d9196b6a95948d3742cd70bd5ce917a6",
+  "monitor_exit": 0,
+  "launcher_exit": 0,
+  "launcher_pid": 13378,
+  "reporter_exit": 0,
+  "comparator_exit": 3,
+  "reporter_removed": true,
+  "comparison_verdict": "inconclusive"
+}

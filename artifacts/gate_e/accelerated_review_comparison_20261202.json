@@ -1,0 +1,1537 @@
+{
+  "elapsed_s_sum_of_scene_attempts": {
+    "new": 171.69186577399978,
+    "old": 25081.41710078901
+  },
+  "limitations": [
+    "Fixed three diagnostic scenes only, not the full benchmark or ground-truth accuracy.",
+    "NPZ array bits and SQLite logical rows are compared exactly, not by physical ZIP/database layout.",
+    "Saved mapper evidence from a failed stage is forensic; no rerun or automatic classification.",
+    "An isolated verification difference may be compatible with COLMAP multithreading; this comparison cannot establish its cause.",
+    "Runtime ratios are observed attempt wall times, never a forecast or accuracy claim."
+  ],
+  "missing_required_comparisons": [],
+  "runs": {
+    "new": {
+      "code_identity": {
+        "git_dirty": false,
+        "git_revision": "22fece39d9196b6a95948d3742cd70bd5ce917a6",
+        "source_tree_sha256": "9026c4e97ee78af24795e4b0afd7bed595c7c7b9e6b506e1f538facca856f9c5"
+      },
+      "image_id": "sha256:9a922845ad80ecd29244a84766639b1f7ca0810bf9465c04d2d63c99e5aa6e1a",
+      "ledger": {
+        "sha256": "63e78ceb3895480c974f297d97f9e158fddb43fe007e43cb9da07eca965853b7",
+        "size_bytes": 9925
+      },
+      "report": {
+        "sha256": "376bd35235c6b439954c153cb7e55ea21e5094ee623adbd147ea3ead1fd732fb",
+        "size_bytes": 14453
+      },
+      "status_counts": {
+        "completed": 0,
+        "failed": 3,
+        "pending": 0,
+        "running": 0
+      },
+      "summary": {
+        "sha256": "326a439c194a825c8e59257d7030a92c8f0157c611c336d6751d178e358b2a41",
+        "size_bytes": 9433
+      }
+    },
+    "old": {
+      "code_identity": {
+        "git_dirty": false,
+        "git_revision": "1a5c0a27a08dbe969a119ce772c6011c3ec0851e",
+        "source_tree_sha256": "51d585b570090e405ee8e556c6f131510fc6aeaa67adbac139d29e2df70fa6fa"
+      },
+      "image_id": "sha256:8fcbd26cbc22ae4b75f4f596fa7b60114f0a77d924966e8d83baf38af34519c8",
+      "ledger": {
+        "sha256": "4e0901574620a29ef093f4c22cdcfd3058a35f20d0c030dc2e3b8fe1eb28711f",
+        "size_bytes": 8820
+      },
+      "report": {
+        "sha256": "020ac5d327a49e9277b785fa81bf20de5c1a551f6529f7c2d93f2a30ccb964b9",
+        "size_bytes": 11077
+      },
+      "status_counts": {
+        "completed": 0,
+        "failed": 3,
+        "pending": 0,
+        "running": 0
+      },
+      "summary": {
+        "sha256": "75a695289058f54689395bc545bdbe89ca89f722b9f162d09047550fb20559c7",
+        "size_bytes": 9055
+      }
+    }
+  },
+  "scene_denominator": 3,
+  "scenes": {
+    "camera-diagonal-slow": {
+      "cgroup_memory_peak_bytes": {
+        "new": 1916538880,
+        "old": 1766494208
+      },
+      "elapsed_s": {
+        "new": 22.74932315099977,
+        "old": 4516.038590583994
+      },
+      "failure_label_parity": false,
+      "failure_label_transition": {
+        "expected_new": {
+          "code": "colmap_method_failure",
+          "detail_code": "no_verified_pairs",
+          "stage": "colmap"
+        },
+        "expected_old": {
+          "code": "colmap_execution_failure",
+          "detail_code": "RuntimeError",
+          "stage": "colmap"
+        },
+        "status": "expected"
+      },
+      "first_failure_stage_parity": true,
+      "new_first_failure": {
+        "code": "colmap_method_failure",
+        "detail_code": "no_verified_pairs",
+        "stage": "colmap"
+      },
+      "new_status": "failed",
+      "old_first_failure": {
+        "code": "colmap_execution_failure",
+        "detail_code": "RuntimeError",
+        "stage": "colmap"
+      },
+      "old_status": "failed",
+      "scientific_evidence": {
+        "all_pairs_text": {
+          "new": {
+            "sha256": "9ab5fdae0b23e3fc4bb7622913173ce7f3b2727cfff9fb5ce0cc6d5f5a05ca85",
+            "size_bytes": 1571273
+          },
+          "new_reason": null,
+          "old": {
+            "sha256": "9ab5fdae0b23e3fc4bb7622913173ce7f3b2727cfff9fb5ce0cc6d5f5a05ca85",
+            "size_bytes": 1571273
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "colmap_geometry_by_pair": {
+          "new": {
+            "file": {
+              "sha256": "cde79e2b21aa7fcd40aaebade0563ed9bdd930d61d85a704a575fc099d8b43ab",
+              "size_bytes": 2088960
+            },
+            "inlier_rows": 0,
+            "pair_config_rows_sha256": "1f02d4acee1b933a4e1ba7a2c480b553a662aca66bc1fdcf1c982a8874dfbedd",
+            "pairs": 36835,
+            "pairs_by_geometry_config": {
+              "1": 36835
+            },
+            "pairs_by_inlier_count": {
+              "0": 36835
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "file": {
+              "sha256": "cde79e2b21aa7fcd40aaebade0563ed9bdd930d61d85a704a575fc099d8b43ab",
+              "size_bytes": 2088960
+            },
+            "inlier_rows": 0,
+            "pair_config_rows_sha256": "1f02d4acee1b933a4e1ba7a2c480b553a662aca66bc1fdcf1c982a8874dfbedd",
+            "pairs": 36835,
+            "pairs_by_geometry_config": {
+              "1": 36835
+            },
+            "pairs_by_inlier_count": {
+              "0": 36835
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "colmap_logical_tables": {
+          "new": {
+            "file": {
+              "sha256": "cde79e2b21aa7fcd40aaebade0563ed9bdd930d61d85a704a575fc099d8b43ab",
+              "size_bytes": 2088960
+            },
+            "tables": {
+              "cameras": {
+                "columns": [
+                  "camera_id",
+                  "model",
+                  "width",
+                  "height",
+                  "params",
+                  "prior_focal_length"
+                ],
+                "logical_rows_sha256": "3cc4609d7aeb0e363e9d5a38206fe43f9db0a804847805ed8b0576a73a2ac236",
+                "rows": 1
+              },
+              "images": {
+                "columns": [
+                  "image_id",
+                  "name",
+                  "camera_id",
+                  "prior_qw",
+                  "prior_qx",
+                  "prior_qy",
+                  "prior_qz",
+                  "prior_tx",
+                  "prior_ty",
+                  "prior_tz"
+                ],
+                "logical_rows_sha256": "6436d90b33863aef15c88abb845964d267390fb627ebc6f68e17566f83ac319d",
+                "rows": 1998
+              },
+              "keypoints": {
+                "columns": [
+                  "image_id",
+                  "rows",
+                  "cols",
+                  "data"
+                ],
+                "logical_rows_sha256": "b65b55f84d3ffe496df3a35c4ea93013f5a78af939d84b074eb93245cbacabbf",
+                "rows": 1998
+              },
+              "matches": {
+                "columns": [
+                  "pair_id",
+                  "rows",
+                  "cols",
+                  "data"
+                ],
+                "logical_rows_sha256": "020a1c734c2482053d96d26f53ba34b3a2ea463f5a438e25abf4ddee6b5374b4",
+                "rows": 36835
+              }
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "file": {
+              "sha256": "cde79e2b21aa7fcd40aaebade0563ed9bdd930d61d85a704a575fc099d8b43ab",
+              "size_bytes": 2088960
+            },
+            "tables": {
+              "cameras": {
+                "columns": [
+                  "camera_id",
+                  "model",
+                  "width",
+                  "height",
+                  "params",
+                  "prior_focal_length"
+                ],
+                "logical_rows_sha256": "3cc4609d7aeb0e363e9d5a38206fe43f9db0a804847805ed8b0576a73a2ac236",
+                "rows": 1
+              },
+              "images": {
+                "columns": [
+                  "image_id",
+                  "name",
+                  "camera_id",
+                  "prior_qw",
+                  "prior_qx",
+                  "prior_qy",
+                  "prior_qz",
+                  "prior_tx",
+                  "prior_ty",
+                  "prior_tz"
+                ],
+                "logical_rows_sha256": "6436d90b33863aef15c88abb845964d267390fb627ebc6f68e17566f83ac319d",
+                "rows": 1998
+              },
+              "keypoints": {
+                "columns": [
+                  "image_id",
+                  "rows",
+                  "cols",
+                  "data"
+                ],
+                "logical_rows_sha256": "b65b55f84d3ffe496df3a35c4ea93013f5a78af939d84b074eb93245cbacabbf",
+                "rows": 1998
+              },
+              "matches": {
+                "columns": [
+                  "pair_id",
+                  "rows",
+                  "cols",
+                  "data"
+                ],
+                "logical_rows_sha256": "020a1c734c2482053d96d26f53ba34b3a2ea463f5a438e25abf4ddee6b5374b4",
+                "rows": 36835
+              }
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "corrected_views_npz": {
+          "new": {
+            "arrays": {
+              "offsets": {
+                "array_bits_sha256": "a6bc8f50b732510e9ac2eb52cc066135536eb7086f7df1b3c886c0ac75c78bd1",
+                "dtype": "<i8",
+                "shape": [
+                  1999
+                ]
+              },
+              "track_ids": {
+                "array_bits_sha256": "01fb72c50ab3490ff785482bcc58198d50d933b1d593b4dc75328566dd432931",
+                "dtype": "<i8",
+                "shape": [
+                  9337
+                ]
+              },
+              "xy": {
+                "array_bits_sha256": "a3047c2013e8deb2bb2b8cc411ad37f4f564e42849fd0e9532cec0a7acd83234",
+                "dtype": "<f8",
+                "shape": [
+                  9337,
+                  2
+                ]
+              }
+            },
+            "file": {
+              "sha256": "901c6d659d912e1e6d8781c5be827ca06a3aadb5dcb8547e77752a89afc5832b",
+              "size_bytes": 240834
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "arrays": {
+              "offsets": {
+                "array_bits_sha256": "a6bc8f50b732510e9ac2eb52cc066135536eb7086f7df1b3c886c0ac75c78bd1",
+                "dtype": "<i8",
+                "shape": [
+                  1999
+                ]
+              },
+              "track_ids": {
+                "array_bits_sha256": "01fb72c50ab3490ff785482bcc58198d50d933b1d593b4dc75328566dd432931",
+                "dtype": "<i8",
+                "shape": [
+                  9337
+                ]
+              },
+              "xy": {
+                "array_bits_sha256": "a3047c2013e8deb2bb2b8cc411ad37f4f564e42849fd0e9532cec0a7acd83234",
+                "dtype": "<f8",
+                "shape": [
+                  9337,
+                  2
+                ]
+              }
+            },
+            "file": {
+              "sha256": "901c6d659d912e1e6d8781c5be827ca06a3aadb5dcb8547e77752a89afc5832b",
+              "size_bytes": 240834
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "frontend_counts": {
+          "new": {
+            "cluster_count": 1974,
+            "corner_count": 407502,
+            "density_kept_corner_count": 142268,
+            "event_count": 10905437,
+            "hdbscan_noise_count": 58754,
+            "logical_window_count": 1998,
+            "merged_track_count": 71,
+            "observation_count": 9337,
+            "temporally_overlapping_cluster_pair_count": 7,
+            "temporally_overlapping_track_count": 7,
+            "track_count": 1872
+          },
+          "new_reason": null,
+          "old": {
+            "cluster_count": 1974,
+            "corner_count": 407502,
+            "density_kept_corner_count": 142268,
+            "event_count": 10905437,
+            "hdbscan_noise_count": 58754,
+            "logical_window_count": 1998,
+            "merged_track_count": 71,
+            "observation_count": 9337,
+            "temporally_overlapping_cluster_pair_count": 7,
+            "temporally_overlapping_track_count": 7,
+            "track_count": 1872
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "mapper_exit_model_reason": {
+          "new": {
+            "exit_code": 1,
+            "logs": {
+              "stderr": {
+                "sha256": "e5a4626eb67f1b651d6874e3c907281060740372208c8a514bd684a0d0d6e54f",
+                "size_bytes": 1029
+              },
+              "stdout": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "size_bytes": 0
+              }
+            },
+            "model_output_count": 0,
+            "other_model_output_entries": 0,
+            "reason": "no_images_with_verified_matches",
+            "recognized_log_lines": [
+              "failed_to_create_sparse_model",
+              "no_images_with_verified_matches"
+            ],
+            "scope": "forensic_uncheckpointed_mapper_files"
+          },
+          "new_reason": null,
+          "old": {
+            "exit_code": 1,
+            "logs": {
+              "stderr": {
+                "sha256": "87110398d110ff6c984a5c0c94923a5cde127b043964ac70c4941985e0a4ea6f",
+                "size_bytes": 1029
+              },
+              "stdout": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "size_bytes": 0
+              }
+            },
+            "model_output_count": 0,
+            "other_model_output_entries": 0,
+            "reason": "no_images_with_verified_matches",
+            "recognized_log_lines": [
+              "failed_to_create_sparse_model",
+              "no_images_with_verified_matches"
+            ],
+            "scope": "forensic_uncheckpointed_mapper_files"
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "matched_reprojection_npz": {
+          "new": null,
+          "new_reason": "no_verified_successful_reconstruction",
+          "old": null,
+          "old_reason": "no_verified_successful_reconstruction",
+          "status": "unavailable"
+        },
+        "saved_colmap_counts": {
+          "new": {
+            "max_raw_rows_per_pair": 13,
+            "raw_correspondence_row_count": 52048,
+            "raw_pair_count": 36835,
+            "two_view_configuration_pair_counts": {
+              "1": 36835
+            },
+            "verified_inlier_row_count": 0
+          },
+          "new_reason": null,
+          "old": {
+            "max_raw_rows_per_pair": 13,
+            "raw_correspondence_row_count": 52048,
+            "raw_pair_count": 36835,
+            "two_view_configuration_pair_counts": {
+              "1": 36835
+            },
+            "verified_inlier_row_count": 0
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "scene_input_identity": {
+          "new": {
+            "converted_inputs_and_calibration_sha256": "59d3e012bf0f3c70c51a6a5df610c245cc6bd4fe4f79b0438582ab379691157c",
+            "source_archive": {
+              "sha256": "e944e70d90a7f70a44adfc12ecf1f834a0099ed06a848bee816618c7fd734d27",
+              "size_bytes": 65953242
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "converted_inputs_and_calibration_sha256": "59d3e012bf0f3c70c51a6a5df610c245cc6bd4fe4f79b0438582ab379691157c",
+            "source_archive": {
+              "sha256": "e944e70d90a7f70a44adfc12ecf1f834a0099ed06a848bee816618c7fd734d27",
+              "size_bytes": 65953242
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "track_ages_npz": {
+          "new": {
+            "arrays": {
+              "duration_ms": {
+                "array_bits_sha256": "81283a06f33cfd88b977554dc5c77a219b7f980f55085adf232ff610d825897d",
+                "dtype": "<f8",
+                "shape": [
+                  1872
+                ]
+              },
+              "track_ids": {
+                "array_bits_sha256": "620999ba5082e8ba809ae904afad003c3c629780fc0cf2cde5388a2ef2f9401f",
+                "dtype": "<i8",
+                "shape": [
+                  1872
+                ]
+              }
+            },
+            "file": {
+              "sha256": "58ed32e6fe557a965597cc3177f8ede239cbcfe4930eec97fbed6f2b13b9054d",
+              "size_bytes": 30478
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "arrays": {
+              "duration_ms": {
+                "array_bits_sha256": "81283a06f33cfd88b977554dc5c77a219b7f980f55085adf232ff610d825897d",
+                "dtype": "<f8",
+                "shape": [
+                  1872
+                ]
+              },
+              "track_ids": {
+                "array_bits_sha256": "620999ba5082e8ba809ae904afad003c3c629780fc0cf2cde5388a2ef2f9401f",
+                "dtype": "<i8",
+                "shape": [
+                  1872
+                ]
+              }
+            },
+            "file": {
+              "sha256": "58ed32e6fe557a965597cc3177f8ede239cbcfe4930eec97fbed6f2b13b9054d",
+              "size_bytes": 30478
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        }
+      },
+      "speed_ratio_old_over_new": 198.51309687802848,
+      "stage_progress_parity": true,
+      "stages": {
+        "colmap_execute": {
+          "new": "failed",
+          "old": "failed"
+        },
+        "colmap_validate": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        },
+        "frequency": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        },
+        "frontend": {
+          "new": "completed",
+          "old": "completed"
+        },
+        "geometry": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        },
+        "input": {
+          "new": "completed",
+          "old": "completed"
+        },
+        "optimization": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        },
+        "scene_report": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        }
+      },
+      "status_parity": true,
+      "verification_difference_assessment": null
+    },
+    "hubble-perpendicular-med": {
+      "cgroup_memory_peak_bytes": {
+        "new": 1459322880,
+        "old": 1351041024
+      },
+      "elapsed_s": {
+        "new": 61.7524542379997,
+        "old": 3395.985065943998
+      },
+      "failure_label_parity": false,
+      "failure_label_transition": {
+        "expected_new": {
+          "code": "colmap_method_failure",
+          "detail_code": "no_verified_pairs",
+          "stage": "colmap"
+        },
+        "expected_old": {
+          "code": "colmap_execution_failure",
+          "detail_code": "RuntimeError",
+          "stage": "colmap"
+        },
+        "status": "expected"
+      },
+      "first_failure_stage_parity": true,
+      "new_first_failure": {
+        "code": "colmap_method_failure",
+        "detail_code": "no_verified_pairs",
+        "stage": "colmap"
+      },
+      "new_status": "failed",
+      "old_first_failure": {
+        "code": "colmap_execution_failure",
+        "detail_code": "RuntimeError",
+        "stage": "colmap"
+      },
+      "old_status": "failed",
+      "scientific_evidence": {
+        "all_pairs_text": {
+          "new": {
+            "sha256": "3bc931c36bbfc00753136cacf4d93ea794e46e4bbc150660e7de1a16ed3cbfd1",
+            "size_bytes": 81763446
+          },
+          "new_reason": null,
+          "old": {
+            "sha256": "3bc931c36bbfc00753136cacf4d93ea794e46e4bbc150660e7de1a16ed3cbfd1",
+            "size_bytes": 81763446
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "colmap_geometry_by_pair": {
+          "new": {
+            "file": {
+              "sha256": "3bbc9c285fa17634a98a9c533b1150d97226eac500bf4c203e9121600703f4c4",
+              "size_bytes": 89022464
+            },
+            "inlier_rows": 0,
+            "pair_config_rows_sha256": "4a675a1c0da2e93b5f7ad23892138c997256731bc5c50e20d0e580a63c46d116",
+            "pairs": 1989150,
+            "pairs_by_geometry_config": {
+              "1": 1989150
+            },
+            "pairs_by_inlier_count": {
+              "0": 1989150
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "file": {
+              "sha256": "3bbc9c285fa17634a98a9c533b1150d97226eac500bf4c203e9121600703f4c4",
+              "size_bytes": 89022464
+            },
+            "inlier_rows": 0,
+            "pair_config_rows_sha256": "4a675a1c0da2e93b5f7ad23892138c997256731bc5c50e20d0e580a63c46d116",
+            "pairs": 1989150,
+            "pairs_by_geometry_config": {
+              "1": 1989150
+            },
+            "pairs_by_inlier_count": {
+              "0": 1989150
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "colmap_logical_tables": {
+          "new": {
+            "file": {
+              "sha256": "3bbc9c285fa17634a98a9c533b1150d97226eac500bf4c203e9121600703f4c4",
+              "size_bytes": 89022464
+            },
+            "tables": {
+              "cameras": {
+                "columns": [
+                  "camera_id",
+                  "model",
+                  "width",
+                  "height",
+                  "params",
+                  "prior_focal_length"
+                ],
+                "logical_rows_sha256": "3cc4609d7aeb0e363e9d5a38206fe43f9db0a804847805ed8b0576a73a2ac236",
+                "rows": 1
+              },
+              "images": {
+                "columns": [
+                  "image_id",
+                  "name",
+                  "camera_id",
+                  "prior_qw",
+                  "prior_qx",
+                  "prior_qy",
+                  "prior_qz",
+                  "prior_tx",
+                  "prior_ty",
+                  "prior_tz"
+                ],
+                "logical_rows_sha256": "6436d90b33863aef15c88abb845964d267390fb627ebc6f68e17566f83ac319d",
+                "rows": 1998
+              },
+              "keypoints": {
+                "columns": [
+                  "image_id",
+                  "rows",
+                  "cols",
+                  "data"
+                ],
+                "logical_rows_sha256": "6d3fdb73bbfc0aa3b829387f59269c6aee1c233be044faf0d681a9137fa4225c",
+                "rows": 1998
+              },
+              "matches": {
+                "columns": [
+                  "pair_id",
+                  "rows",
+                  "cols",
+                  "data"
+                ],
+                "logical_rows_sha256": "5043021ee87fa6ac4c78214fd43650d11174bf59acad77407d2b7435f203cb96",
+                "rows": 1989150
+              }
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "file": {
+              "sha256": "3bbc9c285fa17634a98a9c533b1150d97226eac500bf4c203e9121600703f4c4",
+              "size_bytes": 89022464
+            },
+            "tables": {
+              "cameras": {
+                "columns": [
+                  "camera_id",
+                  "model",
+                  "width",
+                  "height",
+                  "params",
+                  "prior_focal_length"
+                ],
+                "logical_rows_sha256": "3cc4609d7aeb0e363e9d5a38206fe43f9db0a804847805ed8b0576a73a2ac236",
+                "rows": 1
+              },
+              "images": {
+                "columns": [
+                  "image_id",
+                  "name",
+                  "camera_id",
+                  "prior_qw",
+                  "prior_qx",
+                  "prior_qy",
+                  "prior_qz",
+                  "prior_tx",
+                  "prior_ty",
+                  "prior_tz"
+                ],
+                "logical_rows_sha256": "6436d90b33863aef15c88abb845964d267390fb627ebc6f68e17566f83ac319d",
+                "rows": 1998
+              },
+              "keypoints": {
+                "columns": [
+                  "image_id",
+                  "rows",
+                  "cols",
+                  "data"
+                ],
+                "logical_rows_sha256": "6d3fdb73bbfc0aa3b829387f59269c6aee1c233be044faf0d681a9137fa4225c",
+                "rows": 1998
+              },
+              "matches": {
+                "columns": [
+                  "pair_id",
+                  "rows",
+                  "cols",
+                  "data"
+                ],
+                "logical_rows_sha256": "5043021ee87fa6ac4c78214fd43650d11174bf59acad77407d2b7435f203cb96",
+                "rows": 1989150
+              }
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "corrected_views_npz": {
+          "new": {
+            "arrays": {
+              "offsets": {
+                "array_bits_sha256": "a15f68a93d013fe6ca6103c764c122e6d4ecb55ee9df9e20a271665fceed8919",
+                "dtype": "<i8",
+                "shape": [
+                  1999
+                ]
+              },
+              "track_ids": {
+                "array_bits_sha256": "cc4a71f900a27fb8365006d2df96ddadcace69e636a7145247c89c978daddd83",
+                "dtype": "<i8",
+                "shape": [
+                  7331
+                ]
+              },
+              "xy": {
+                "array_bits_sha256": "aacc0b8895d9df501ad088802b8f5ef36bcd88f97df669bb2522a77f758d37c8",
+                "dtype": "<f8",
+                "shape": [
+                  7331,
+                  2
+                ]
+              }
+            },
+            "file": {
+              "sha256": "53122373f87230df85e6cb8b2001eaea66d80a665bc2b7f1a55d1c044aba0e88",
+              "size_bytes": 192690
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "arrays": {
+              "offsets": {
+                "array_bits_sha256": "a15f68a93d013fe6ca6103c764c122e6d4ecb55ee9df9e20a271665fceed8919",
+                "dtype": "<i8",
+                "shape": [
+                  1999
+                ]
+              },
+              "track_ids": {
+                "array_bits_sha256": "cc4a71f900a27fb8365006d2df96ddadcace69e636a7145247c89c978daddd83",
+                "dtype": "<i8",
+                "shape": [
+                  7331
+                ]
+              },
+              "xy": {
+                "array_bits_sha256": "aacc0b8895d9df501ad088802b8f5ef36bcd88f97df669bb2522a77f758d37c8",
+                "dtype": "<f8",
+                "shape": [
+                  7331,
+                  2
+                ]
+              }
+            },
+            "file": {
+              "sha256": "53122373f87230df85e6cb8b2001eaea66d80a665bc2b7f1a55d1c044aba0e88",
+              "size_bytes": 192690
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "frontend_counts": {
+          "new": {
+            "cluster_count": 932,
+            "corner_count": 462918,
+            "density_kept_corner_count": 181951,
+            "event_count": 8386638,
+            "hdbscan_noise_count": 12415,
+            "logical_window_count": 1998,
+            "merged_track_count": 134,
+            "observation_count": 7331,
+            "temporally_overlapping_cluster_pair_count": 4,
+            "temporally_overlapping_track_count": 3,
+            "track_count": 647
+          },
+          "new_reason": null,
+          "old": {
+            "cluster_count": 932,
+            "corner_count": 462918,
+            "density_kept_corner_count": 181951,
+            "event_count": 8386638,
+            "hdbscan_noise_count": 12415,
+            "logical_window_count": 1998,
+            "merged_track_count": 134,
+            "observation_count": 7331,
+            "temporally_overlapping_cluster_pair_count": 4,
+            "temporally_overlapping_track_count": 3,
+            "track_count": 647
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "mapper_exit_model_reason": {
+          "new": {
+            "exit_code": 1,
+            "logs": {
+              "stderr": {
+                "sha256": "e1906a0c18882d9f35851d89615a7df7540285f08e8664461a727ba5f81e9eaf",
+                "size_bytes": 1029
+              },
+              "stdout": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "size_bytes": 0
+              }
+            },
+            "model_output_count": 0,
+            "other_model_output_entries": 0,
+            "reason": "no_images_with_verified_matches",
+            "recognized_log_lines": [
+              "failed_to_create_sparse_model",
+              "no_images_with_verified_matches"
+            ],
+            "scope": "forensic_uncheckpointed_mapper_files"
+          },
+          "new_reason": null,
+          "old": {
+            "exit_code": 1,
+            "logs": {
+              "stderr": {
+                "sha256": "6e04f7790a56decdeb1ba707068df3e112e70f5573f94b2d116b41a8ee1dd2e7",
+                "size_bytes": 1029
+              },
+              "stdout": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "size_bytes": 0
+              }
+            },
+            "model_output_count": 0,
+            "other_model_output_entries": 0,
+            "reason": "no_images_with_verified_matches",
+            "recognized_log_lines": [
+              "failed_to_create_sparse_model",
+              "no_images_with_verified_matches"
+            ],
+            "scope": "forensic_uncheckpointed_mapper_files"
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "matched_reprojection_npz": {
+          "new": null,
+          "new_reason": "no_verified_successful_reconstruction",
+          "old": null,
+          "old_reason": "no_verified_successful_reconstruction",
+          "status": "unavailable"
+        },
+        "saved_colmap_counts": {
+          "new": {
+            "max_raw_rows_per_pair": 6,
+            "raw_correspondence_row_count": 2041224,
+            "raw_pair_count": 1989150,
+            "two_view_configuration_pair_counts": {
+              "1": 1989150
+            },
+            "verified_inlier_row_count": 0
+          },
+          "new_reason": null,
+          "old": {
+            "max_raw_rows_per_pair": 6,
+            "raw_correspondence_row_count": 2041224,
+            "raw_pair_count": 1989150,
+            "two_view_configuration_pair_counts": {
+              "1": 1989150
+            },
+            "verified_inlier_row_count": 0
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "scene_input_identity": {
+          "new": {
+            "converted_inputs_and_calibration_sha256": "d1ea2ec776ae7a086adc00200a4ef2facf2d24c9210e9f95fbf54f4f502509b6",
+            "source_archive": {
+              "sha256": "10e8fb505766a0c631529d4023c93526b574abdeb45a463df1c55d897bee9874",
+              "size_bytes": 49127303
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "converted_inputs_and_calibration_sha256": "d1ea2ec776ae7a086adc00200a4ef2facf2d24c9210e9f95fbf54f4f502509b6",
+            "source_archive": {
+              "sha256": "10e8fb505766a0c631529d4023c93526b574abdeb45a463df1c55d897bee9874",
+              "size_bytes": 49127303
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "track_ages_npz": {
+          "new": {
+            "arrays": {
+              "duration_ms": {
+                "array_bits_sha256": "a39fba1f842f6e772d1b75c2f769a06d948f21081d38286a7ad49c6c986c08ec",
+                "dtype": "<f8",
+                "shape": [
+                  647
+                ]
+              },
+              "track_ids": {
+                "array_bits_sha256": "a986b45f333a6b0cdf2b54496dd01f230c547843e07932ba108a26dd5d91ad2b",
+                "dtype": "<i8",
+                "shape": [
+                  647
+                ]
+              }
+            },
+            "file": {
+              "sha256": "8f6e8e4b20f256f7a676510cf726e25ebb8ee8860cab3720ebe7a85e4c033278",
+              "size_bytes": 10878
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "arrays": {
+              "duration_ms": {
+                "array_bits_sha256": "a39fba1f842f6e772d1b75c2f769a06d948f21081d38286a7ad49c6c986c08ec",
+                "dtype": "<f8",
+                "shape": [
+                  647
+                ]
+              },
+              "track_ids": {
+                "array_bits_sha256": "a986b45f333a6b0cdf2b54496dd01f230c547843e07932ba108a26dd5d91ad2b",
+                "dtype": "<i8",
+                "shape": [
+                  647
+                ]
+              }
+            },
+            "file": {
+              "sha256": "8f6e8e4b20f256f7a676510cf726e25ebb8ee8860cab3720ebe7a85e4c033278",
+              "size_bytes": 10878
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        }
+      },
+      "speed_ratio_old_over_new": 54.99352386636418,
+      "stage_progress_parity": true,
+      "stages": {
+        "colmap_execute": {
+          "new": "failed",
+          "old": "failed"
+        },
+        "colmap_validate": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        },
+        "frequency": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        },
+        "frontend": {
+          "new": "completed",
+          "old": "completed"
+        },
+        "geometry": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        },
+        "input": {
+          "new": "completed",
+          "old": "completed"
+        },
+        "optimization": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        },
+        "scene_report": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        }
+      },
+      "status_parity": true,
+      "verification_difference_assessment": null
+    },
+    "tdrs-sideon-fast": {
+      "cgroup_memory_peak_bytes": {
+        "new": 7335297024,
+        "old": 6788939776
+      },
+      "elapsed_s": {
+        "new": 87.19008838500031,
+        "old": 17169.39344426102
+      },
+      "failure_label_parity": false,
+      "failure_label_transition": {
+        "expected_new": {
+          "code": "colmap_execution_failure",
+          "detail_code": "ColmapCommandExit",
+          "stage": "colmap"
+        },
+        "expected_old": {
+          "code": "colmap_execution_failure",
+          "detail_code": "RuntimeError",
+          "stage": "colmap"
+        },
+        "status": "expected"
+      },
+      "first_failure_stage_parity": true,
+      "new_first_failure": {
+        "code": "colmap_execution_failure",
+        "detail_code": "ColmapCommandExit",
+        "stage": "colmap"
+      },
+      "new_status": "failed",
+      "old_first_failure": {
+        "code": "colmap_execution_failure",
+        "detail_code": "RuntimeError",
+        "stage": "colmap"
+      },
+      "old_status": "failed",
+      "scientific_evidence": {
+        "all_pairs_text": {
+          "new": {
+            "sha256": "7157b556b0c15a1294988b722e0a7ed9ab97c2a0b3e5a8f37c690ac667398b23",
+            "size_bytes": 7636106
+          },
+          "new_reason": null,
+          "old": {
+            "sha256": "7157b556b0c15a1294988b722e0a7ed9ab97c2a0b3e5a8f37c690ac667398b23",
+            "size_bytes": 7636106
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "colmap_geometry_by_pair": {
+          "new": {
+            "file": {
+              "sha256": "20890768c16292a76a8e8aa1f1142b9ebb14f3c79be8599c2e34eb7d95237d26",
+              "size_bytes": 9248768
+            },
+            "inlier_rows": 185,
+            "pair_config_rows_sha256": "87e886bcb047fd33aceab6bac717d323dbf1c4a08e15aabdf40fb11e3b763296",
+            "pairs": 172584,
+            "pairs_by_geometry_config": {
+              "1": 172572,
+              "2": 10,
+              "3": 2
+            },
+            "pairs_by_inlier_count": {
+              "0": 172572,
+              "15": 8,
+              "16": 3,
+              "17": 1
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "file": {
+              "sha256": "20890768c16292a76a8e8aa1f1142b9ebb14f3c79be8599c2e34eb7d95237d26",
+              "size_bytes": 9248768
+            },
+            "inlier_rows": 185,
+            "pair_config_rows_sha256": "87e886bcb047fd33aceab6bac717d323dbf1c4a08e15aabdf40fb11e3b763296",
+            "pairs": 172584,
+            "pairs_by_geometry_config": {
+              "1": 172572,
+              "2": 10,
+              "3": 2
+            },
+            "pairs_by_inlier_count": {
+              "0": 172572,
+              "15": 8,
+              "16": 3,
+              "17": 1
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "colmap_logical_tables": {
+          "new": {
+            "file": {
+              "sha256": "20890768c16292a76a8e8aa1f1142b9ebb14f3c79be8599c2e34eb7d95237d26",
+              "size_bytes": 9248768
+            },
+            "tables": {
+              "cameras": {
+                "columns": [
+                  "camera_id",
+                  "model",
+                  "width",
+                  "height",
+                  "params",
+                  "prior_focal_length"
+                ],
+                "logical_rows_sha256": "3cc4609d7aeb0e363e9d5a38206fe43f9db0a804847805ed8b0576a73a2ac236",
+                "rows": 1
+              },
+              "images": {
+                "columns": [
+                  "image_id",
+                  "name",
+                  "camera_id",
+                  "prior_qw",
+                  "prior_qx",
+                  "prior_qy",
+                  "prior_qz",
+                  "prior_tx",
+                  "prior_ty",
+                  "prior_tz"
+                ],
+                "logical_rows_sha256": "6436d90b33863aef15c88abb845964d267390fb627ebc6f68e17566f83ac319d",
+                "rows": 1998
+              },
+              "keypoints": {
+                "columns": [
+                  "image_id",
+                  "rows",
+                  "cols",
+                  "data"
+                ],
+                "logical_rows_sha256": "e4d204363d870b8c14519c7eaf6def7cbbec88cb5f70216bdee18759668a942a",
+                "rows": 1998
+              },
+              "matches": {
+                "columns": [
+                  "pair_id",
+                  "rows",
+                  "cols",
+                  "data"
+                ],
+                "logical_rows_sha256": "fa73565fd3812de16286d84344f42242939b61869abdb27bd85bb6ddb356362d",
+                "rows": 172584
+              }
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "file": {
+              "sha256": "20890768c16292a76a8e8aa1f1142b9ebb14f3c79be8599c2e34eb7d95237d26",
+              "size_bytes": 9248768
+            },
+            "tables": {
+              "cameras": {
+                "columns": [
+                  "camera_id",
+                  "model",
+                  "width",
+                  "height",
+                  "params",
+                  "prior_focal_length"
+                ],
+                "logical_rows_sha256": "3cc4609d7aeb0e363e9d5a38206fe43f9db0a804847805ed8b0576a73a2ac236",
+                "rows": 1
+              },
+              "images": {
+                "columns": [
+                  "image_id",
+                  "name",
+                  "camera_id",
+                  "prior_qw",
+                  "prior_qx",
+                  "prior_qy",
+                  "prior_qz",
+                  "prior_tx",
+                  "prior_ty",
+                  "prior_tz"
+                ],
+                "logical_rows_sha256": "6436d90b33863aef15c88abb845964d267390fb627ebc6f68e17566f83ac319d",
+                "rows": 1998
+              },
+              "keypoints": {
+                "columns": [
+                  "image_id",
+                  "rows",
+                  "cols",
+                  "data"
+                ],
+                "logical_rows_sha256": "e4d204363d870b8c14519c7eaf6def7cbbec88cb5f70216bdee18759668a942a",
+                "rows": 1998
+              },
+              "matches": {
+                "columns": [
+                  "pair_id",
+                  "rows",
+                  "cols",
+                  "data"
+                ],
+                "logical_rows_sha256": "fa73565fd3812de16286d84344f42242939b61869abdb27bd85bb6ddb356362d",
+                "rows": 172584
+              }
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "corrected_views_npz": {
+          "new": {
+            "arrays": {
+              "offsets": {
+                "array_bits_sha256": "fd3a05217a6cda3fe0386393f1483faceaabbd0ab9f2a13377d045871ae61a20",
+                "dtype": "<i8",
+                "shape": [
+                  1999
+                ]
+              },
+              "track_ids": {
+                "array_bits_sha256": "bf396ec11538e080e318c824317aa43aa8d1d954a1fe1fd1ce89d9732b4b2728",
+                "dtype": "<i8",
+                "shape": [
+                  17207
+                ]
+              },
+              "xy": {
+                "array_bits_sha256": "c94b39b87a51f16424a7c1f3e5127ed106f1cfa99a2213bc520766d53736f613",
+                "dtype": "<f8",
+                "shape": [
+                  17207,
+                  2
+                ]
+              }
+            },
+            "file": {
+              "sha256": "6240f621e748fa830971044de39e9663ce11fc7479ffc4f1b3e2943efa8e5fd1",
+              "size_bytes": 429714
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "arrays": {
+              "offsets": {
+                "array_bits_sha256": "fd3a05217a6cda3fe0386393f1483faceaabbd0ab9f2a13377d045871ae61a20",
+                "dtype": "<i8",
+                "shape": [
+                  1999
+                ]
+              },
+              "track_ids": {
+                "array_bits_sha256": "bf396ec11538e080e318c824317aa43aa8d1d954a1fe1fd1ce89d9732b4b2728",
+                "dtype": "<i8",
+                "shape": [
+                  17207
+                ]
+              },
+              "xy": {
+                "array_bits_sha256": "c94b39b87a51f16424a7c1f3e5127ed106f1cfa99a2213bc520766d53736f613",
+                "dtype": "<f8",
+                "shape": [
+                  17207,
+                  2
+                ]
+              }
+            },
+            "file": {
+              "sha256": "6240f621e748fa830971044de39e9663ce11fc7479ffc4f1b3e2943efa8e5fd1",
+              "size_bytes": 429714
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "frontend_counts": {
+          "new": {
+            "cluster_count": 4387,
+            "corner_count": 2102962,
+            "density_kept_corner_count": 791595,
+            "event_count": 43142160,
+            "hdbscan_noise_count": 176110,
+            "logical_window_count": 1998,
+            "merged_track_count": 656,
+            "observation_count": 17207,
+            "temporally_overlapping_cluster_pair_count": 310,
+            "temporally_overlapping_track_count": 103,
+            "track_count": 2516
+          },
+          "new_reason": null,
+          "old": {
+            "cluster_count": 4387,
+            "corner_count": 2102962,
+            "density_kept_corner_count": 791595,
+            "event_count": 43142160,
+            "hdbscan_noise_count": 176110,
+            "logical_window_count": 1998,
+            "merged_track_count": 656,
+            "observation_count": 17207,
+            "temporally_overlapping_cluster_pair_count": 310,
+            "temporally_overlapping_track_count": 103,
+            "track_count": 2516
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "mapper_exit_model_reason": {
+          "new": {
+            "exit_code": 1,
+            "logs": {
+              "stderr": {
+                "sha256": "2c64952ee6f666da6733ebcb976454b5e27ffc86bb965f584d803e6440b4a465",
+                "size_bytes": 3018
+              },
+              "stdout": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "size_bytes": 0
+              }
+            },
+            "model_output_count": 0,
+            "other_model_output_entries": 0,
+            "reason": "no_good_initial_image_pair",
+            "recognized_log_lines": [
+              "failed_to_create_sparse_model",
+              "no_good_initial_image_pair"
+            ],
+            "scope": "forensic_uncheckpointed_mapper_files"
+          },
+          "new_reason": null,
+          "old": {
+            "exit_code": 1,
+            "logs": {
+              "stderr": {
+                "sha256": "3b44453d737a3c49431ab7f680e6c5fb7193ebae5cf99c5b3d816050af0b55a9",
+                "size_bytes": 3018
+              },
+              "stdout": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "size_bytes": 0
+              }
+            },
+            "model_output_count": 0,
+            "other_model_output_entries": 0,
+            "reason": "no_good_initial_image_pair",
+            "recognized_log_lines": [
+              "failed_to_create_sparse_model",
+              "no_good_initial_image_pair"
+            ],
+            "scope": "forensic_uncheckpointed_mapper_files"
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "matched_reprojection_npz": {
+          "new": null,
+          "new_reason": "no_verified_successful_reconstruction",
+          "old": null,
+          "old_reason": "no_verified_successful_reconstruction",
+          "status": "unavailable"
+        },
+        "saved_colmap_counts": {
+          "new": {
+            "max_raw_rows_per_pair": 17,
+            "raw_correspondence_row_count": 310066,
+            "raw_pair_count": 172584,
+            "two_view_configuration_pair_counts": {
+              "1": 172572,
+              "2": 10,
+              "3": 2
+            },
+            "verified_inlier_row_count": 185
+          },
+          "new_reason": null,
+          "old": {
+            "max_raw_rows_per_pair": 17,
+            "raw_correspondence_row_count": 310066,
+            "raw_pair_count": 172584,
+            "two_view_configuration_pair_counts": {
+              "1": 172572,
+              "2": 10,
+              "3": 2
+            },
+            "verified_inlier_row_count": 185
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "scene_input_identity": {
+          "new": {
+            "converted_inputs_and_calibration_sha256": "413d2c81c76ea08ee9b193b4b03763f874d433a5233910bc8a33ab9e7f1e9cb0",
+            "source_archive": {
+              "sha256": "b1e65d5ad9108d3185ee045f46f09d6bd8d7fa3717ed7456b83b458fffe74182",
+              "size_bytes": 250833555
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "converted_inputs_and_calibration_sha256": "413d2c81c76ea08ee9b193b4b03763f874d433a5233910bc8a33ab9e7f1e9cb0",
+            "source_archive": {
+              "sha256": "b1e65d5ad9108d3185ee045f46f09d6bd8d7fa3717ed7456b83b458fffe74182",
+              "size_bytes": 250833555
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        },
+        "track_ages_npz": {
+          "new": {
+            "arrays": {
+              "duration_ms": {
+                "array_bits_sha256": "eb7c8c2a8269a437a9b2826eab77cd8eca59e0beea4f054bf22f7232124d79b0",
+                "dtype": "<f8",
+                "shape": [
+                  2516
+                ]
+              },
+              "track_ids": {
+                "array_bits_sha256": "0c0f63af1f2d33fd26135516ae660a25ec7070c9066d8191466031eb6ea28580",
+                "dtype": "<i8",
+                "shape": [
+                  2516
+                ]
+              }
+            },
+            "file": {
+              "sha256": "36ce7f4f654ba097c57f9082910f73fd4d4ec382f73150057caf1086fceb4ae5",
+              "size_bytes": 40782
+            }
+          },
+          "new_reason": null,
+          "old": {
+            "arrays": {
+              "duration_ms": {
+                "array_bits_sha256": "eb7c8c2a8269a437a9b2826eab77cd8eca59e0beea4f054bf22f7232124d79b0",
+                "dtype": "<f8",
+                "shape": [
+                  2516
+                ]
+              },
+              "track_ids": {
+                "array_bits_sha256": "0c0f63af1f2d33fd26135516ae660a25ec7070c9066d8191466031eb6ea28580",
+                "dtype": "<i8",
+                "shape": [
+                  2516
+                ]
+              }
+            },
+            "file": {
+              "sha256": "36ce7f4f654ba097c57f9082910f73fd4d4ec382f73150057caf1086fceb4ae5",
+              "size_bytes": 40782
+            }
+          },
+          "old_reason": null,
+          "status": "exact_match"
+        }
+      },
+      "speed_ratio_old_over_new": 196.91909668042894,
+      "stage_progress_parity": true,
+      "stages": {
+        "colmap_execute": {
+          "new": "failed",
+          "old": "failed"
+        },
+        "colmap_validate": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        },
+        "frequency": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        },
+        "frontend": {
+          "new": "completed",
+          "old": "completed"
+        },
+        "geometry": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        },
+        "input": {
+          "new": "completed",
+          "old": "completed"
+        },
+        "optimization": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        },
+        "scene_report": {
+          "new": "no_checkpoint",
+          "old": "no_checkpoint"
+        }
+      },
+      "status_parity": true,
+      "verification_difference_assessment": null
+    }
+  },
+  "schema": "esfo-topspin-cross-run-diagnostic-v1",
+  "speed_ratio_old_over_new": 146.0838985453394,
+  "status": "matched_compared_evidence"
+}
