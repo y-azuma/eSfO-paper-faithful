@@ -20,6 +20,7 @@ from esfo.colmap import Calibration, iter_pair_matches
 from esfo.gtsam_backend import (
     OrbitFactorKeys, OrbitOptimizationTermination, count_nonpositive_depth_factors,
 )
+from esfo.provenance import file_identity
 from esfo.topspin_input import VerifiedTopspinScene
 from esfo.tracks import TrackObservation
 
@@ -262,6 +263,20 @@ def test_success_preserves_exact_artifacts_and_distortion(
     ) for item in synthetic_frontend[0].observations[:POINT_COUNT]]
     assert np.max(np.abs(expected - original_distorted)) > 0.001
     np.testing.assert_allclose(stored[0].keypoints_xy, expected, rtol=0, atol=1e-7)
+    raw_path = front_root / "raw_eq4_observations.npz"
+    raw_record = payload["stages"][1]["output_files"]["raw_eq4_observations"]
+    assert raw_record == file_identity(raw_path)
+    source = synthetic_frontend[0].observations
+    with np.load(raw_path, allow_pickle=False) as raw:
+        assert set(raw.files) == {"track_ids", "window_indices", "event_counts", "time_ms", "xy"}
+        for column, attribute, dtype in (
+            ("track_ids", "track_id", np.int64), ("window_indices", "window_index", np.int64),
+            ("event_counts", "event_count", np.int64), ("time_ms", "time_ms", np.float64),
+        ):
+            assert raw[column].dtype == dtype
+            np.testing.assert_array_equal(raw[column], [getattr(item, attribute) for item in source])
+        assert raw["xy"].dtype == np.float64
+        np.testing.assert_array_equal(raw["xy"], [(item.x, item.y) for item in source])
     with np.load(front_root / "track_ages.npz", allow_pickle=False) as ages:
         np.testing.assert_array_equal(ages["track_ids"], np.arange(POINT_COUNT))
         np.testing.assert_array_equal(ages["duration_ms"], np.full(POINT_COUNT, 120.0))
@@ -275,6 +290,17 @@ def test_success_preserves_exact_artifacts_and_distortion(
     with pytest.raises(ValueError, match="terminal scene result"):
         _run(scene, root)
     assert len(synthetic_frontend[1]) == 1
+
+
+def test_empty_raw_eq4_artifact_is_typed_and_does_not_fabricate_observations(tmp_path):
+    path = tmp_path / "raw_eq4_observations.npz"
+    worker._write_raw_eq4_observations(path, ())
+    with np.load(path, allow_pickle=False) as raw:
+        assert raw["xy"].shape == (0, 2) and raw["xy"].dtype == np.float64
+        for column in ("track_ids", "window_indices", "event_counts", "time_ms"):
+            assert raw[column].shape == (0,)
+        assert raw["time_ms"].dtype == np.float64
+        assert all(raw[column].dtype == np.int64 for column in ("track_ids", "window_indices", "event_counts"))
 
 
 @pytest.mark.parametrize(("flags", "failure_stage", "failure_code", "detail_code", "count"), [

@@ -1,0 +1,23 @@
+{
+  "baseline_revision": "c24a50b6cb49e843aa3f92276442560e694165ef",
+  "scope": "mac_arm64_synthetic_worker_with_fixture_colmap_transport",
+  "public_data_used": false,
+  "test": "tests/test_topspin_worker.py::test_success_preserves_exact_artifacts_and_distortion",
+  "runtime": {"python": "3.10.6", "opencv": "4.9.0", "numpy": "1.26.4"},
+  "stage_outputs_compared": 28,
+  "all_previous_stage_outputs_byte_identical": true,
+  "stage_output_sha256_manifest_canonical_hash": "503bd3a72e0bdf462c49962103f0b7ecfcfdadda131740af214c129aab2b0e20",
+  "representative_unchanged_sha256": {
+    "02_frontend/views.npz": "c44e0775a9b401c5ab18694c77eb75e5cabc28734f5af0313a6a12285a79e9ff",
+    "03_colmap_execute/all_pairs.txt": "8e583827361d8b127f6a6849268625cdf74b10430812d2b1dd24a59c633a3136",
+    "03_colmap_execute/database.db": "fd06754a1648cea14000894cac7d8f0fac2bacc4780de1ffe69f23e2921f9389",
+    "05_frequency/frequency.json": "e85395bcc3814fe7d2564ffe6cdadf4b0507bf6ea59c9ad7dcf5a33cd866e4c1",
+    "07_optimization/matched_reprojection.npz": "1858ca705f08d66b8ac46a2c623e3c41de8a2076a64fe879b485469d4d25dc69",
+    "07_optimization/orbit_and_points.npz": "e54c07629413a74bed4787362b586266b0d4ceb9129c96925dc42160fd30d0f9"
+  },
+  "added_stage_output_sha256": {
+    "02_frontend/raw_eq4_observations.npz": "888dd3b11491b4b3e645d3b4a5800046078aed884562a2de4a3b20c8d43ee5fe"
+  },
+  "removed_stage_outputs": [],
+  "uncompared": "Stage records and scene envelope carry run-specific provenance and the new archive identity. The fixture injects synthetic front-end observations and simulates COLMAP process output; this is not a real detector, Linux COLMAP, or public-data validation."
+}

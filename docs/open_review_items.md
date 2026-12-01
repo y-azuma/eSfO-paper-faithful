@@ -25,11 +25,12 @@ TOPSPIN.
 
 The [committed approval](../artifacts/gate_d/gate_e_authorization.json) permits
 the fixed three diagnostic scenes only. A non-blocking review suggestion is
-to retain raw Eq. (4) means for downstream coordinate checks. The frozen
-reviewed worker retains corrected means only; do not rerun these scenes to
-backfill the raw observations. Any added audit storage must be reviewed and
-must not change the method. The full scope remains blocked until the fixed
-three-scene summary has been reviewed and its hash separately authorized.
+to retain raw Eq. (4) means for downstream coordinate checks. A separate
+[audit-only archive](eq4_coordinate_archive.md) is implemented and checked
+on a synthetic fixture; the original frozen worker retains corrected means
+only. Do not rerun these scenes to backfill the raw observations. The full
+scope remains blocked until the fixed three-scene summary has been reviewed
+and its hash separately authorized.
 
 The original Camera and Hubble attempts record `colmap_execution_failure`
 because the pinned mapper returned 1. The preserved database and logs show a

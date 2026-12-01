@@ -41,6 +41,7 @@ from .topspin_input import (
 )
 from .topspin_reprojection import build_topspin_reprojection_comparison
 from .topspin_supervisor import assert_topspin_container_memory_limit
+from .tracks import TrackObservation
 
 
 STAGES = (
@@ -75,6 +76,19 @@ def _write_views(path: Path, views: Sequence[IndexedView]) -> None:
         path, offsets=np.cumsum([0, *lengths], dtype=np.int64),
         track_ids=np.concatenate([view.track_ids for view in views]),
         xy=np.concatenate([view.keypoints_xy for view in views], axis=0),
+    )
+
+
+def _write_raw_eq4_observations(path: Path, observations: Sequence[TrackObservation]) -> None:
+    """Archive already-computed raw means; this file is not used by eSfO."""
+    count = len(observations)
+    np.savez(
+        path,
+        track_ids=np.fromiter((item.track_id for item in observations), np.int64, count=count),
+        window_indices=np.fromiter((item.window_index for item in observations), np.int64, count=count),
+        event_counts=np.fromiter((item.event_count for item in observations), np.int64, count=count),
+        time_ms=np.fromiter((item.time_ms for item in observations), np.float64, count=count),
+        xy=np.asarray([(item.x, item.y) for item in observations], dtype=np.float64).reshape(-1, 2),
     )
 
 
@@ -205,6 +219,8 @@ def run_topspin_worker(
                 for track in result.association.tracks
             ], dtype=np.float64),
         )
+        raw_eq4_path = directory / "raw_eq4_observations.npz"
+        _write_raw_eq4_observations(raw_eq4_path, result.observations)
         association = result.association.diagnostics
         data = {
             "event_count": len(events),
@@ -227,7 +243,7 @@ def run_topspin_worker(
         }
         return StageExecution({
             "frontend": save("frontend", directory, data), "views": views_path,
-            "track_ages": track_path,
+            "track_ages": track_path, "raw_eq4_observations": raw_eq4_path,
         }, data)
 
     def colmap_execute_stage(directory: Path) -> StageExecution:

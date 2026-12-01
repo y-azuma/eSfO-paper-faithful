@@ -16,8 +16,9 @@ import numpy as np
 
 from esfo.colmap import (
     MAX_IMAGE_ID, _DEGENERATE_TWO_VIEW_CONFIG, _POSITIVE_TWO_VIEW_CONFIGS,
-    _TWO_VIEW_MIN_NUM_INLIERS, image_ids_to_pair_id,
+    _TWO_VIEW_MIN_NUM_INLIERS, Calibration, image_ids_to_pair_id, undistort_points,
 )
+from esfo.config import REFERENCE_FRONTEND
 from esfo.evaluation import summarize_residuals
 from esfo.provenance import canonical_hash, file_identity
 from esfo.stages import STAGE_CHECKPOINT_SCHEMA, STAGE_RECORD_SCHEMA, make_stage_fingerprint
@@ -313,6 +314,81 @@ def _track_ages(worker: Path, frontend: dict[str, Any] | None) -> dict[str, Any]
     }
 
 
+def _raw_eq4_audit(
+    worker: Path, frontend: dict[str, Any] | None, input_record: dict[str, Any] | None,
+) -> dict[str, Any]:
+    if frontend is None:
+        return _unavailable("no_verified_completed_frontend")
+    key = "raw_eq4_observations"
+    if key not in frontend["output_files"]:
+        return _unavailable("not_archived_by_worker")
+    if input_record is None:
+        raise ValueError("raw Eq. (4) audit requires the completed input checkpoint")
+    calibration = Calibration(**input_record["input_identity"]["calibration"])
+    inputs = input_record["input_identity"]
+    width, height, input_events = (inputs[name] for name in ("width", "height", "event_count"))
+    if any(type(value) is not int or value <= 0 for value in (width, height, input_events)):
+        raise ValueError("invalid input identity for raw Eq. (4) audit")
+    raw_path, raw_id = _verified_stage_output(worker, f"work/02_frontend/{key}.npz", frontend, key)
+    corrected_path, corrected_id = _verified_stage_output(worker, "work/02_frontend/views.npz", frontend, "views")
+    fields = ("track_ids", "window_indices", "event_counts", "time_ms", "xy")
+    with np.load(raw_path, allow_pickle=False) as raw:
+        if sorted(raw.files) != sorted(fields):
+            raise ValueError("invalid raw Eq. (4) archive fields")
+        ids, windows, event_counts, times, xy = (raw[name] for name in fields)
+    with np.load(corrected_path, allow_pickle=False) as corrected:
+        if sorted(corrected.files) != ["offsets", "track_ids", "xy"]:
+            raise ValueError("invalid corrected Eq. (4) archive fields")
+        offsets, corrected_ids, corrected_xy = (corrected[name] for name in ("offsets", "track_ids", "xy"))
+    count = frontend["diagnostics"]["observation_count"]
+    logical_windows = frontend["diagnostics"]["logical_window_count"]
+    if type(count) is not int or count < 0 or type(logical_windows) is not int or logical_windows <= 0:
+        raise ValueError("invalid checkpoint counts for raw Eq. (4) audit")
+    if (any(a.dtype != np.int64 or a.shape != (count,) for a in (ids, windows, event_counts, corrected_ids))
+            or np.any(ids < 0) or np.any(event_counts <= 0) or sum(map(int, event_counts)) > input_events
+            or times.dtype != np.float64 or times.shape != (count,)
+            or any(a.dtype != np.float64 or a.shape != (count, 2) or not np.all(np.isfinite(a))
+                   for a in (xy, corrected_xy))
+            or np.any(xy < 0) or np.any(xy > (width - 1, height - 1))
+            or offsets.dtype != np.int64 or offsets.shape != (logical_windows + 1,)
+            or offsets[0] != 0 or offsets[-1] != count or np.any(offsets < 0) or np.any(offsets > count)
+            or np.any(np.diff(offsets) < 0)):
+        raise ValueError("invalid raw or corrected Eq. (4) archive rows")
+    expected_windows = np.repeat(np.arange(1, logical_windows + 1, dtype=np.int64), np.diff(offsets))
+    if (not np.array_equal(ids, corrected_ids) or not np.array_equal(windows, expected_windows)
+            or not np.array_equal(times, windows * REFERENCE_FRONTEND.track_window_ms)):
+        raise ValueError("raw and corrected Eq. (4) archive keys or times differ")
+
+    for start, end in zip(offsets[:-1], offsets[1:]):
+        if start == end:
+            continue
+        if np.any(np.diff(ids[start:end]) <= 0):
+            raise ValueError("raw Eq. (4) track IDs are not strictly ordered within a window")
+        # Repeat exactly the worker's per-window call, never use the stored
+        # comparison to alter either data stream or rerun the event frontend.
+        recomputed = undistort_points(xy[start:end], calibration)
+        if not np.array_equal(recomputed.view(np.uint64), corrected_xy[start:end].view(np.uint64)):
+            raise ValueError("saved Eq. (4) correction differs from pinned undistortion")
+    shifts = np.hypot(*(corrected_xy - xy).T)
+    if not np.all(np.isfinite(shifts)):
+        raise ValueError("non-finite shift in raw Eq. (4) audit")
+    _verified(raw_path, raw_id)
+    _verified(corrected_path, corrected_id)
+    nonempty_windows = int(np.count_nonzero(np.diff(offsets)))
+    return {
+        "status": "available", "scope": "checkpoint_verified_raw_to_fixed_undistorted_eq4",
+        "value": {
+            "observation_count": count, "nonempty_window_count": nonempty_windows,
+            "empty_window_count": logical_windows - nonempty_windows,
+            "mean_undistortion_shift_px": float(np.mean(shifts)) if count else None,
+            "max_undistortion_shift_px": float(np.max(shifts)) if count else None,
+        },
+        "artifacts": {"raw_eq4_observations": raw_id, "views": corrected_id},
+        "calibration_sha256": canonical_hash(inputs["calibration"]),
+        "interpretation": "paired pixel-coordinate audit only; not tracking or reconstruction accuracy",
+    }
+
+
 def _matched(worker: Path, optimization: dict[str, Any]) -> dict[str, Any]:
     report, _ = _verified_stage_output(worker, "work/07_optimization/optimization.json", optimization, "optimization")
     metadata = _read_object(report)["matched_colmap_comparison"]
@@ -372,6 +448,7 @@ def report(run_root: Path, *, allow_partial: bool = False) -> dict[str, Any]:
                 "signed_frequency_hz": None,
                 "frontend_diagnostics": _unavailable("scene_not_terminal"),
                 "colmap_saved_diagnostics": _unavailable("scene_not_terminal"),
+                "raw_eq4_coordinate_audit": _unavailable("scene_not_terminal"),
                 "track_age": _unavailable("scene_not_terminal"),
                 "fig10_style_matched_reprojection": _unavailable("scene_not_terminal")}
         if status in {"completed", "failed"}:
@@ -386,6 +463,10 @@ def report(run_root: Path, *, allow_partial: bool = False) -> dict[str, Any]:
             if status == "completed" and item["container_cleanup_confirmed"]:
                 item["signed_frequency_hz"] = row["signed_frequency_hz"]
             item["frontend_diagnostics"] = _frontend_counts(worker, checkpoints.get("frontend"))
+            item["raw_eq4_coordinate_audit"] = (
+                _raw_eq4_audit(worker, checkpoints.get("frontend"), checkpoints.get("input"))
+                if item["container_cleanup_confirmed"] else _unavailable("container_cleanup_not_confirmed")
+            )
             item["colmap_saved_diagnostics"] = _saved_colmap_diagnostics(
                 worker, item["frontend_diagnostics"], checkpoints.get("colmap_execute"),
                 cleanup_confirmed=item["container_cleanup_confirmed"],
