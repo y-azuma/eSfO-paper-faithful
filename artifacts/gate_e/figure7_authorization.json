@@ -1,0 +1,12 @@
+{
+  "schema": "esfo-topspin-figure7-authorization-v1",
+  "review_head": "5be691242deb5cd5f58693709b45ff9cbbb56a14",
+  "codex_approved": true,
+  "claude_code_approved": true,
+  "scope": "figure7",
+  "scene_order": ["hubble-diagonal-fast"],
+  "run_root_basename": "figure7-positive-v1",
+  "run_root_sha256": "c4575cf04894b1ec7bda9f55d7fff4a7baaa68539fc67a01ac83854d173461eb",
+  "source_tree_sha256": "3a15fdcfbb9ddc7df383d02fd84a044647a14652912b71f7b5f57600a3552461",
+  "input_audit_sha256": "a8771fa46915c8fce9ed474e153fd85420b2c65fed39ac01914c2d97f96acdb1"
+}

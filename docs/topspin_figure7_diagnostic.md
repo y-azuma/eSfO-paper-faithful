@@ -29,7 +29,9 @@ numerical comparison with this diagnostic.
   any available internal reprojection residual is not external accuracy.
   Report the ten longest tracks descriptively (age, occupied windows, and
   Eq. (4) pixel extents), and use the existing 15/25/50/100-point checks
-  as diagnostic reference lines, never to select thresholds.
+  as diagnostic reference lines, never to select thresholds. Read the
+  observations-per-window distribution and the number of windows reaching
+  each fixed support count first, before interpreting overlap or geometry.
 - A failure is retained as-is. Do not combine this count with the prior 0/3,
   generalise to the full dataset, or add the Fig. 11 examples or other scenes
   after seeing this one. A failure will localise what this full-recording
@@ -46,3 +48,16 @@ acquisition audit. The 4070PC operation script is
 test suite and the archived distorted synthetic reference before mounting
 public data. The batch output and monitor logs are separate. The saved-artifact
 report is read-only and has its own schema.
+
+## Execution review (before public input)
+
+Codex and Claude Code reviewed `5be691242deb5cd5f58693709b45ff9cbbb56a14`
+for this one diagnostic only. The approval is recorded separately under
+`artifacts/gate_e/figure7_authorization.json`. Claude Code independently
+checked the unchanged worker/container source, 14 scope tests, and the
+Linux suite (360 passed, 3 opt-in/platform skips), and required the final
+4070PC image tests and D-016 exact synthetic comparison before public
+execution. The acquisition audit includes the named scene and is byte-equal
+to the audit used in the accelerated review, as checked against its ledger.
+Nothing in this approval changes the authority of the existing review or
+full-dataset scopes.
