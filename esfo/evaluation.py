@@ -140,9 +140,17 @@ def classify_scene_failure(error: BaseException, *, stage: str) -> SceneFailureR
             code = "colmap_validator_failure"
         else:
             code = "colmap_execution_failure"
-    elif error.__class__.__name__ == "IndeterminantLinearSystemException":
+    elif stage == "optimization" and (
+        error.__class__.__name__ == "IndeterminantLinearSystemException"
+        or (isinstance(error, RuntimeError) and str(error).lstrip().startswith(
+            "Indeterminant linear system detected while working near variable",
+        ))
+    ):
         code = "optimizer_indeterminate_linear_system"
-        detail = error.__class__.__name__
+        # The pinned GTSAM 4.2 wheel translates this C++ exception to
+        # RuntimeError. Match its specific leading diagnostic, not arbitrary
+        # "singular" text and not errors raised by another pipeline stage.
+        detail = "IndeterminantLinearSystemException"
     elif isinstance(error, MemoryError):
         code = "resource_oom"
         detail = error.__class__.__name__

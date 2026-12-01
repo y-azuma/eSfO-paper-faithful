@@ -24,6 +24,34 @@ from esfo.orbit_factor import OrbitFactorError, evaluate_orbit_factor
 from esfo.provenance import canonical_json
 
 
+def test_pinned_gtsam_python_indeterminate_system_failure_classification() -> None:
+    point = gtsam.symbol("x", 0)
+    values = gtsam.Values()
+    values.insert(point, gtsam.Point3(0, 0, 0))
+    graph = gtsam.NonlinearFactorGraph()
+
+    def residual(_factor, current, jacobians):
+        if jacobians is not None:
+            jacobians[0] = np.asarray([[1.0, 0.0, 0.0]])
+        return current.atPoint3(point)[:1] - np.asarray([1.0])
+
+    graph.add(gtsam.CustomFactor(gtsam.noiseModel.Unit.Create(1), [point], residual))
+    # Deliberately underconstrained fixture. Gauss-Newton exposes the
+    # binding's translation without LM damping; the reference solver does
+    # not change or fall back to Gauss-Newton.
+    with pytest.raises(RuntimeError, match="Indeterminant linear system") as raised:
+        gtsam.GaussNewtonOptimizer(graph, values).optimize()
+    failure = classify_scene_failure(raised.value, stage="optimization")
+    assert failure.code == "optimizer_indeterminate_linear_system"
+    assert failure.detail_code == "IndeterminantLinearSystemException"
+    assert classify_scene_failure(raised.value, stage="geometry").code == (
+        "geometry_initialization_failure"
+    )
+    assert classify_scene_failure(
+        RuntimeError("singular fixture"), stage="optimization",
+    ).code == "orbit_factor_failure"
+
+
 def _rotation(axis: np.ndarray, angle: float) -> np.ndarray:
     axis = np.asarray(axis, dtype=np.float64)
     axis /= np.linalg.norm(axis)

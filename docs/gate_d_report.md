@@ -9,7 +9,7 @@ remain blocked until independent review accepts this evidence.
 
 ## Evidence identity
 
-Both accepted raw manifests bind the same clean implementation:
+Both candidate raw manifests bind the same clean implementation:
 
 - Git commit: `7688b510d1191d34539ae84cf5a554b4cb1b326f`
 - executable source-tree SHA-256:
@@ -49,10 +49,11 @@ All eight ordinary stages completed in order:
 8. scene aggregation.
 
 The first four checkpoints were resumed without callback repetition, then a
-second process-level full resume loaded all eight checkpoints without running
-any callback. Stage-record hashes, output hashes, and checkpoint hashes were
-unchanged. A separate injected front-end failure stopped at the first failing
-stage and produced no later-stage result.
+fresh in-process context loaded all eight checkpoints without running any
+callback. Stage-record hashes, output hashes, and checkpoint hashes were
+unchanged. A separate unit test exercises a real interpreter restart. A
+separate injected front-end failure stopped at the first failing stage and
+produced no later-stage result.
 
 ### Required lossless diagnostics
 
@@ -84,8 +85,8 @@ self-consistency, not evidence of TOPSPIN accuracy or paper-level performance.
 
 ## Pre-registered scale proof (N6)
 
-The reference host was Linux `6.8.0-149-generic`, a 13th Gen Intel Core
-i5-13400F with 10 physical / 16 logical cores and 33,475,567,616 bytes of
+The reference host was Linux `6.8.0-151-generic`, a 13th Gen Intel Core
+i5-13400F with 10 physical / 16 logical cores and 33,475,547,136 bytes of
 RAM. Complete Linux process trees were sampled every 10 ms. No external
 chunking, subsampling, or approximation was used.
 
