@@ -42,7 +42,8 @@ reports an inconclusive comparison because its exit parser did not
 recognize the exact new `no_verified_pairs:` diagnostic prefix in two
 cases. Both logs already showed the expected failure and neither model
 directory contained an output. The saved initial comparison SHA-256 is
-`2d04277ffdf9a627cf3d2a36f0189c9a174132151123cf2d132afe7d2319940f`.
+`2d04277ffdf9a627cf3d2a36f0189c9a174132151123cf2d132afe7d2319940f`
+([initial comparison](../artifacts/gate_e/accelerated_review_initial_comparison_20261202.json)).
 The parser correction only handles that prefix under the exact
 reviewed failure code/detail; the old and new terminal outputs were
 read again without rerunning workers or overwriting the receipt.
@@ -59,10 +60,39 @@ The full guarded D-016 run was then an exact match to its archived
 baseline across the original 28 stage outputs; the new audit is an
 additional output. Both preflight and public run used image
 `sha256:9a922845ad80ecd29244a84766639b1f7ca0810bf9465c04d2d63c99e5aa6e1a`.
+The [preflight receipt](../artifacts/gate_e/accelerated_review_preflight_receipt_20261202.json)
+retains the two JUnit summaries, exact skipped and failed test IDs, hash of
+the read-only mounted Dockerfile, and the ordering of both checks relative
+to the first public attempt. The Dockerfile is test-only evidence mounted
+from the exact checked-out commit; it does not enter a public worker.
 
-The comparison supports computational equivalence on these three cases,
-not successful paper-level reconstruction. No identical third attempt
-or full 72 run is warranted or authorized here. If publication-level
-TOPSPIN comparison is needed, seek the author's unpublished input/track
-and COLMAP settings, or agree on a separately preregistered experimental
-protocol that does not replace these results.
+## Scope and decision
+
+For the fixed three public inputs, equivalence was confirmed only through
+the stages both versions executed: input, feature processing, COLMAP import
+and geometric verification, and the mapper's failure. Both accelerated
+operations (eFAST and Eq. (3)) are in the compared front end. Neither public
+run reached the downstream frequency, geometry, or optimization stages;
+their equivalence evidence is synthetic D-016 only. These three failures
+do not establish performance for the remaining 69 scenes or refute the paper.
+
+The comparison has no observed difference that warrants another identical
+attempt. The one authorized rerun is complete; full 72 execution was not
+authorized and is not automatically triggered by this report. If publication-
+level TOPSPIN comparison is needed, seek the authors' unpublished input,
+track, and COLMAP settings. A changed interpretation or threshold would
+require a separate preregistered experiment and must not replace these results.
+
+## Orchestration and comparison source identities
+
+The files below are byte-for-byte copies of the executed source on the 4070PC,
+archived for audit only; they are not eSfO worker code or authorization to run
+again. The only comparator source difference is removing an exact typed
+diagnostic prefix when both the reviewed failure code and detail agree.
+
+| Source | SHA-256 |
+|---|---|
+| [Initial comparator](../artifacts/gate_e/replay_v2_source/compare_review_v2.py) | `74a2e940f9ede1ad35d4ec796ece0b5025dabce5b602a684968f3bd38bb1a8a7` |
+| [Read-only reparse comparator](../artifacts/gate_e/replay_v2_source/compare_review_v2_reviewed_parser.py) | `fd8f21f308e2888efe95037b51d1ebd9ee88baf4a56723a3c9ff165fe74fe2b0` |
+| [Monitor](../artifacts/gate_e/replay_v2_source/run_review_v2_monitored.sh) | `bcb7b02c642d96505ccf2e82109920e4f022ff83d85774ce3768cf4a9e377a6c` |
+| [Preflight driver](../artifacts/gate_e/replay_v2_source/preflight_then_run_v2_r2.sh) | `84ea926f5bb46967d04beff07b4d150876f99b70d3b7f26fe49135bf7f286604` |

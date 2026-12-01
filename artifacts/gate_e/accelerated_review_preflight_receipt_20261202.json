@@ -1,0 +1,68 @@
+{
+  "first_test_only_attempt": {
+    "image_id": "sha256:9a922845ad80ecd29244a84766639b1f7ca0810bf9465c04d2d63c99e5aa6e1a",
+    "junit_sha256": "f7af4326969386ab3e8b56309f599df6f8f227bbbd09fff8c88b4bbbe9972c9b",
+    "counts": {
+      "tests": 360,
+      "errors": 0,
+      "failures": 1,
+      "skipped": 1
+    },
+    "skipped": [
+      {
+        "id": "tests.test_gate_d_synthetic::test_sidecar_mode_fails_closed_off_linux",
+        "message": "non-Linux guard only"
+      }
+    ],
+    "failed": [
+      {
+        "id": "tests.test_gate_d_synthetic::test_runner_identity_binds_script_and_sidecar_definition",
+        "message": "KeyError: 'colmap_sidecar_dockerfile'"
+      }
+    ],
+    "timeline": [
+      "2026-12-02T02:10:51+09:00 phase=authorized_checkout",
+      "2026-12-02T02:10:51+09:00 phase=build",
+      "2026-12-02T02:11:43+09:00 phase=same_image_test_suite",
+      "2026-12-02T02:12:44+09:00 orchestration_exit=1 phase=same_image_test_suite"
+    ],
+    "junit_written_at_host": "2026-12-02T02:12:44.067997+09:00"
+  },
+  "accepted_same_image_preflight": {
+    "image_id": "sha256:9a922845ad80ecd29244a84766639b1f7ca0810bf9465c04d2d63c99e5aa6e1a",
+    "junit_sha256": "e9b11d0549a1a3dd200fcbdd48bf80ac596da1d71b48b512f31ba067d854add1",
+    "counts": {
+      "tests": 360,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 1
+    },
+    "skipped": [
+      {
+        "id": "tests.test_gate_d_synthetic::test_sidecar_mode_fails_closed_off_linux",
+        "message": "non-Linux guard only"
+      }
+    ],
+    "failed": [],
+    "timeline": [
+      "2026-12-02T02:13:58+09:00 phase=authorized_checkout",
+      "2026-12-02T02:13:59+09:00 phase=build",
+      "2026-12-02T02:14:00+09:00 phase=same_image_test_suite",
+      "2026-12-02T02:15:00+09:00 phase=synthetic_preflight",
+      "2026-12-02T02:21:28+09:00 synthetic preflight passed: exact numerical comparison with archived baseline",
+      "2026-12-02T02:21:28+09:00 phase=public_fixed_three",
+      "2026-12-02T02:25:08+09:00 orchestration_exit=0 phase=finished"
+    ],
+    "junit_written_at_host": "2026-12-02T02:14:59.992022+09:00"
+  },
+  "read_only_mounted_colmap_dockerfile_sha256": "5cff358f9e21f9b40f91113c39d6f23219fa62450cf0f50ab9f741fc3a17dc43",
+  "synthetic_result_written_at_host": "2026-12-02T02:21:28.471630+09:00",
+  "public_launch_record": {
+    "started_at": "2026-12-02T02:21:28+09:00",
+    "image_id": "sha256:9a922845ad80ecd29244a84766639b1f7ca0810bf9465c04d2d63c99e5aa6e1a",
+    "revision": "22fece39d9196b6a95948d3742cd70bd5ce917a6"
+  },
+  "first_public_attempt_start_unix_ns": "1796145689126632715",
+  "first_public_attempt_start_utc": "2026-12-01T17:21:29.126Z",
+  "first_public_attempt_started_after_synthetic_report": true
+}
