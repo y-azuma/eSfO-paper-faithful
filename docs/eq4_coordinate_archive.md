@@ -44,3 +44,14 @@ test of the detector or pinned COLMAP binary. No public data was processed by
 the changed worker. The prior three-scene batch retains its original
 worker, exact identity, stage records and scope. An independent code review
 is distinct from authorization to run any public scene at a new revision.
+
+## Independent review
+
+Claude Code reviewed `5b557b1` and the follow-up `73d6859` on 2026-12-01.
+The final review found no blocking issue and independently ran 357 tests on
+Linux (three skipped). The Mac run with both optional synthetic checks
+enabled passed 359 (one Linux-only skip). The build identity includes the
+native binary, OpenCV version, OS and architecture; it does not distinguish
+CPU models within the same architecture. If an audit reports `mismatch`,
+repeat the read-only audit on the producing host before attributing the
+difference to the pipeline. Do not rerun the scene to resolve it.
