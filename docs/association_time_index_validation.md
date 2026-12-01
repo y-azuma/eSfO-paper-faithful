@@ -40,3 +40,37 @@ Timing has no acceptance threshold and is not a TOPSPIN runtime estimate.
 Report the exact source/extension identities and submit for independent
 review before adoption. No changes to feature selection, matching radius,
 dataset, solver, or public experiment settings are within this comparison.
+
+## Measured synthetic evidence
+
+The [Mac differential](../artifacts/association_time_index/d016_association_mac.json)
+used the clean `a5e961a` revision. Both searches received the same 15,348
+clusters produced from 414,721 raw synthetic events with the same native
+eFAST, density and HDBSCAN. The timed scope includes descriptor calculation,
+the search, component merge, track construction and diagnostics:
+188.858 s exhaustive versus 5.863 s indexed (32.2× for this fixture).
+All edge distances, components, track/diagnostic data, Eq. (4) observation
+values, corrected views and COLMAP input were identical, including 14,133
+observations and 867,472 raw correspondence rows in 7,875 image pairs.
+There was no public-data input. The complete Mac suite had 325 passes and
+3 skips; the 28 focused association/track tests also passed on Linux.
+
+The [4070PC differential](../artifacts/association_time_index/d016_sidecar_4070.json)
+verified all eight checkpoint stages and 28 output identities per worker
+in the indexed run and the already verified archived Python baseline.
+The same comparator as for [native eFAST](efast_native_validation.md)
+found exact equality of raw COLMAP input, five logical SQLite tables,
+six selected COLMAP model files, 23 numerical arrays, final metrics and
+diagnostics. No tolerance or selection change was needed. Both accelerated
+Linux images contained the same eFAST extension byte for byte:
+`62cf9a5349df0c725a18a3a8afb0d284a5d280e0004b8b27d754ae2780f473a8`.
+
+On the same synthetic fixture, total guarded wall times were 664.62 s
+for original Python, 609.00 s with native eFAST only, and 394.25 s with
+native eFAST plus the time index. The corresponding frontend checkpoint
+intervals were approximately 285 s, 247 s, and 17 s. These were separate
+executions, not repeated timed trials or estimates for TOPSPIN. The final
+signed frequency stayed at 0.26041910627242965 Hz, with 12,524 factors and
+no nonpositive final depth. The new synthetic container was removed;
+peak cgroup memory was 591,097,856 bytes. The original public job was not
+modified or rerun.
