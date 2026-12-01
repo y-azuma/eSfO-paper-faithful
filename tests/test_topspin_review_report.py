@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import json
+import sys
 
 import numpy as np
 import pytest
 
 from esfo.provenance import file_identity
 from esfo.topspin_reprojection import KEY_COLUMNS, SCOPE
-from scripts.report_topspin_review import _matched, report
+from scripts.report_topspin_review import _matched, main, report
 from scripts.run_topspin import BATCH_SCHEMA, TOPSPIN_REVIEW_SCENES, summarize_ledger
 
 
@@ -33,6 +34,9 @@ def test_incomplete_review_requires_explicit_opt_in_and_consistent_ledger(tmp_pa
         report(tmp_path)
     snapshot = report(tmp_path, allow_partial=True)
     assert snapshot["partial"] and snapshot["scene_denominator"] == 3
+    assert snapshot["schema"] == "esfo-topspin-review-report-v1" and snapshot["scope"] == "review"
+    assert snapshot["scene_order"] == list(TOPSPIN_REVIEW_SCENES)
+    assert set(snapshot["figure_scope"]) == {"track_age", "fig10"}
     assert snapshot["metric_scene_counts"] == {"track_age": 0, "fig10_style_matched_reprojection": 0}
     assert str(tmp_path) not in json.dumps(snapshot)
     assert [file_identity(path) for path in (ledger_path, summary_path)] == identities
@@ -41,6 +45,37 @@ def test_incomplete_review_requires_explicit_opt_in_and_consistent_ledger(tmp_pa
     _write_json(ledger_path, ledger)
     with pytest.raises(ValueError, match="ledger and persisted summary must match"):
         report(tmp_path, allow_partial=True)
+
+
+def test_figure7_report_is_explicit_and_uses_a_separate_denominator(tmp_path, monkeypatch, capsys):
+    scene = "hubble-diagonal-fast"
+    ledger = {
+        "schema": BATCH_SCHEMA, "scope": "figure7", "scene_order": [scene],
+        "scenes": {scene: {"status": "running"}},
+        "code_identity": {"git_revision": "a" * 40, "source_tree_sha256": "b" * 64,
+                          "git_dirty": False},
+        "image_id": "sha256:" + "c" * 64,
+    }
+    _write_json(tmp_path / "ledger.json", ledger)
+    _write_json(tmp_path / "summary.json", summarize_ledger(ledger))
+
+    with pytest.raises(ValueError, match="fixed review scope"):
+        report(tmp_path, allow_partial=True)
+    with pytest.raises(ValueError, match="report scope must be review or figure7"):
+        report(tmp_path, allow_partial=True, scope="full")
+    with pytest.raises(ValueError, match="figure7 is not terminal"):
+        report(tmp_path, scope="figure7")
+
+    monkeypatch.setattr(sys, "argv", ["report", "--run-root", str(tmp_path),
+                                    "--allow-partial", "--scope", "figure7"])
+    main()
+    captured = capsys.readouterr()
+    snapshot = json.loads(captured.out)
+    assert snapshot == report(tmp_path, allow_partial=True, scope="figure7")
+    assert snapshot["schema"] == "esfo-topspin-figure7-report-v1" and snapshot["scope"] == "figure7"
+    assert snapshot["partial"] and snapshot["scene_denominator"] == 1 and snapshot["scene_order"] == [scene]
+    assert "not the paper's plotted revolution or a quantitative reproduction" in snapshot["figure_scope"]["fig7"]
+    assert str(tmp_path) not in captured.out
 
 
 def test_matched_residuals_share_a_hashed_and_unique_denominator(tmp_path):

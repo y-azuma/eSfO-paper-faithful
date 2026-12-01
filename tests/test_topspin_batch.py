@@ -193,6 +193,8 @@ def test_committed_gate_d_approval_requires_both_reviewers(tmp_path, monkeypatch
     monkeypatch.setattr(batch, "_git", rejected)
     with pytest.raises(ValueError, match="committed approval missing"):
         batch._check_authorizations(tmp_path, "review", CODE, None)
+    with pytest.raises(ValueError, match="figure7_authorization"):
+        batch._check_authorizations(tmp_path, "figure7", CODE, None, tmp_path / batch.FIGURE7_RUN_NAME)
 
     value = {"schema": "esfo-gate-e-authorization-v1", "review_head": REVIEW_HEAD,
              "codex_approved": True, "claude_code_approved": False}
@@ -201,6 +203,10 @@ def test_committed_gate_d_approval_requires_both_reviewers(tmp_path, monkeypatch
     ))
     with pytest.raises(ValueError, match="invalid approval"):
         batch._check_authorizations(tmp_path, "review", CODE, None)
+    value["schema"] = "esfo-topspin-figure7-authorization-v1"
+    with pytest.raises(ValueError, match="invalid approval"):
+        batch._check_authorizations(tmp_path, "figure7", CODE, None, tmp_path / batch.FIGURE7_RUN_NAME)
+    value["schema"] = "esfo-gate-e-authorization-v1"
     value["claude_code_approved"] = True
     assert batch._check_authorizations(tmp_path, "review", CODE, None)["gate_d"]["review_head"] == REVIEW_HEAD
 
@@ -229,6 +235,12 @@ def test_full_gate_binds_complete_review_scope_and_unchanged_source(tmp_path, mo
     sha = batch.file_sha256(path)
     with pytest.raises(ValueError, match="terminal frozen-scope"):
         batch._check_authorizations(tmp_path, "full", CODE, path)
+    summary.update(scope="figure7", scene_denominator=1, scene_order=["hubble-diagonal-fast"],
+                   scenes={"hubble-diagonal-fast": {"status": "completed", "blocks_next_scene": False}})
+    _write(path, summary)
+    sha = batch.file_sha256(path)
+    with pytest.raises(ValueError, match="terminal frozen-scope"):
+        batch._check_authorizations(tmp_path, "full", CODE, path)
 
 
 def test_gate_approval_does_not_carry_over_to_executable_changes(tmp_path, monkeypatch):
@@ -243,3 +255,56 @@ def test_gate_approval_does_not_carry_over_to_executable_changes(tmp_path, monke
     monkeypatch.setattr(batch, "_git", changed)
     with pytest.raises(ValueError, match="executable files differ"):
         batch._check_authorizations(tmp_path, "review", CODE, None)
+
+
+def test_figure7_authorization_is_separate_and_binds_one_root(tmp_path, monkeypatch):
+    run_root = tmp_path / batch.FIGURE7_RUN_NAME
+    content = {
+        "scope": "figure7", "scene_order": ["hubble-diagonal-fast"],
+        "run_root_basename": batch.FIGURE7_RUN_NAME,
+        "source_tree_sha256": CODE["source_tree_sha256"], "input_audit_sha256": "0" * 64,
+        "run_root_sha256": batch.canonical_hash(str(run_root.resolve())),
+    }
+    reads = []
+
+    def read(_root, path, schema, _head):
+        reads.append((path, schema))
+        return {"review_head": REVIEW_HEAD, "content": content}
+
+    monkeypatch.setattr(batch, "_read_committed_auth", read)
+    monkeypatch.setattr(batch, "_git", lambda *_, **__: subprocess.CompletedProcess((), 0, "", ""))
+    approvals = batch._check_authorizations(tmp_path, "figure7", CODE, None, run_root)
+    assert set(approvals) == {"figure7"}
+    assert reads == [(batch.FIGURE7_AUTH, "esfo-topspin-figure7-authorization-v1")]
+    with pytest.raises(ValueError, match="does not take"):
+        batch._check_authorizations(tmp_path, "figure7", CODE, run_root, run_root)
+    with pytest.raises(ValueError, match="does not bind"):
+        batch._check_authorizations(tmp_path, "figure7", CODE, None, tmp_path / "other" / run_root.name)
+    content["scene_order"] += ["camera-diagonal-slow"]
+    with pytest.raises(ValueError, match="does not bind"):
+        batch._check_authorizations(tmp_path, "figure7", CODE, None, run_root)
+
+
+def test_figure7_runs_only_named_scene_once_with_fixed_input(params, monkeypatch):
+    audit = params["raw_root"] / "acquisition_audit.json"
+    content = {"input_audit_sha256": batch.file_sha256(audit)}
+    params.update(scope="figure7", run_root=params["run_root"].parent / batch.FIGURE7_RUN_NAME)
+    monkeypatch.setattr(batch, "_check_authorizations", lambda *_: {"figure7": {"content": content}})
+    calls = []
+
+    def run(*, scene_name, output_root, **_):
+        calls.append(scene_name)
+        return _container(output_root, scene_name, outcome="resource_timeout")
+
+    monkeypatch.setattr(batch, "run_topspin_scene_container", run)
+    _write(audit, {"changed": True})
+    with pytest.raises(ValueError, match="acquisition audit differs"):
+        batch.run_batch(**params)
+    assert not calls and not params["run_root"].exists()
+    _write(audit, {})
+    summary = batch.run_batch(**params)
+    assert summary["scope"] == "figure7" and summary["scene_denominator"] == 1
+    assert summary["terminal"] and summary["status_counts"]["failed"] == 1
+    with pytest.raises(FileExistsError):
+        batch.run_batch(**params)
+    assert calls == ["hubble-diagonal-fast"]

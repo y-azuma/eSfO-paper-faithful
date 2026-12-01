@@ -1,4 +1,4 @@
-"""Emit a read-only, path-free report of the fixed TOPSPIN review."""
+"""Emit a read-only, path-free report of the fixed TOPSPIN review or Figure 7 diagnostic."""
 
 from __future__ import annotations
 
@@ -24,6 +24,12 @@ from esfo.provenance import canonical_hash, file_identity
 from esfo.stages import STAGE_CHECKPOINT_SCHEMA, STAGE_RECORD_SCHEMA, make_stage_fingerprint
 from esfo.topspin_reprojection import KEY_COLUMNS, SCOPE
 from scripts.run_topspin import _STAGES, _checkpoint_path, _finalize_scene, _read_object, summarize_ledger
+
+
+_REPORT_SCHEMAS = {
+    "review": "esfo-topspin-review-report-v1",
+    "figure7": "esfo-topspin-figure7-report-v1",
+}
 
 
 def _without_paths(value: Any) -> Any:
@@ -491,15 +497,18 @@ def _matched(worker: Path, optimization: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def report(run_root: Path, *, allow_partial: bool = False) -> dict[str, Any]:
+def report(run_root: Path, *, allow_partial: bool = False, scope: str = "review") -> dict[str, Any]:
+    if scope not in _REPORT_SCHEMAS:
+        raise ValueError("report scope must be review or figure7")
     root = run_root.resolve(strict=True)
     ledger_path, summary_path = (_regular(root / name) for name in ("ledger.json", "summary.json"))
     ledger_id, summary_id = (file_identity(path) for path in (ledger_path, summary_path))
     ledger, summary = _read_object(ledger_path), _read_object(summary_path)
-    if canonical_hash(summary) != canonical_hash(summarize_ledger(ledger)) or summary["scope"] != "review":
-        raise ValueError("ledger and persisted summary must match the fixed review scope")
+    if (ledger.get("scope") != scope or summary.get("scope") != scope
+            or canonical_hash(summary) != canonical_hash(summarize_ledger(ledger))):
+        raise ValueError(f"ledger and persisted summary must match the fixed {scope} scope")
     if not summary["terminal"] and not allow_partial:
-        raise ValueError("review is not terminal; use --allow-partial for a snapshot")
+        raise ValueError(f"{scope} is not terminal; use --allow-partial for a snapshot")
     code = summary["code_identity"]
     if (code.get("git_dirty") is not False or not re.fullmatch(r"[0-9a-f]{40}", code["git_revision"])
             or not re.fullmatch(r"[0-9a-f]{64}", code["source_tree_sha256"])
@@ -549,8 +558,15 @@ def report(run_root: Path, *, allow_partial: bool = False) -> dict[str, Any]:
         scenes[scene] = item
     _verified(ledger_path, ledger_id)
     _verified(summary_path, summary_id)
+    figure_scope = {"track_age": "exploratory last minus first associated corner; not continuous visibility",
+                    "fig10": "exploratory matched residuals on the same pixels; not external accuracy"}
+    if scope == "figure7":
+        figure_scope["fig7"] = (
+            "single paper-named scene; complete-archive tracking and reconstruction diagnostic, "
+            "not the paper's plotted revolution or a quantitative reproduction"
+        )
     return {
-        "schema": "esfo-topspin-review-report-v1", "scope": "review", "terminal": summary["terminal"],
+        "schema": _REPORT_SCHEMAS[scope], "scope": scope, "terminal": summary["terminal"],
         "partial": not summary["terminal"], "scene_denominator": summary["scene_denominator"],
         "scene_order": summary["scene_order"], "status_counts": summary["status_counts"],
         "failure_counts": summary["failure_counts"], "scenes": scenes,
@@ -558,8 +574,7 @@ def report(run_root: Path, *, allow_partial: bool = False) -> dict[str, Any]:
         "image_id": summary["image_id"],
         "ledger": _without_paths(ledger_id), "summary": _without_paths(summary_id),
         "dataset_attribution": summary["dataset_attribution"],
-        "figure_scope": {"track_age": "exploratory last minus first associated corner; not continuous visibility",
-                         "fig10": "exploratory matched residuals on the same pixels; not external accuracy"},
+        "figure_scope": figure_scope,
         "metric_scene_counts": {
             metric: sum(row[metric]["status"] == "available" for row in scenes.values())
             for metric in ("track_age", "fig10_style_matched_reprojection")
@@ -572,12 +587,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-root", required=True, type=Path)
     parser.add_argument("--allow-partial", action="store_true", help="accept a non-terminal ledger snapshot")
+    parser.add_argument("--scope", choices=tuple(_REPORT_SCHEMAS), default="review")
     args = parser.parse_args()
     try:
-        result = report(args.run_root, allow_partial=args.allow_partial)
+        result = report(args.run_root, allow_partial=args.allow_partial, scope=args.scope)
         print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     except (OSError, ValueError, KeyError, TypeError) as error:
-        parser.exit(2, f"eSfO TOPSPIN review report: {error}\n")
+        parser.exit(2, f"eSfO TOPSPIN {args.scope} report: {error}\n")
 
 
 if __name__ == "__main__":

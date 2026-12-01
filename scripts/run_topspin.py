@@ -24,6 +24,14 @@ from esfo.topspin_supervisor import run_topspin_scene_container
 REPOSITORY = Path(__file__).resolve().parents[1]
 GATE_D_AUTH = "artifacts/gate_d/gate_e_authorization.json"
 GATE_E_FULL_AUTH = "artifacts/gate_e/full_authorization.json"
+FIGURE7_AUTH = "artifacts/gate_e/figure7_authorization.json"
+FIGURE7_DIAGNOSTIC = "artifacts/gate_e/diagnose_shared_track_support.py"
+FIGURE7_RUN_NAME = "figure7-positive-v1"
+SCOPE_SCENES = {
+    "review": TOPSPIN_REVIEW_SCENES,
+    "full": TOPSPIN_SCENES,
+    "figure7": ("hubble-diagonal-fast",),
+}
 BATCH_SCHEMA = "esfo-topspin-batch-v1"
 SUMMARY_SCHEMA = "esfo-topspin-batch-summary-v1"
 _SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -95,18 +103,43 @@ def _read_committed_auth(root: Path, name: str, schema: str, head: str) -> dict[
 
 def _check_authorizations(
     root: Path, scope: str, identity: dict[str, Any], review_summary: Path | None,
+    run_root: Path | None = None,
 ) -> dict[str, Any]:
     head = identity["git_revision"]
-    authorizations = {"gate_d": _read_committed_auth(
-        root, GATE_D_AUTH, "esfo-gate-e-authorization-v1", head,
-    )}
-    reviewed = authorizations["gate_d"]["review_head"]
+    if scope == "figure7":
+        if review_summary is not None:
+            raise ValueError("figure7 scope does not take a prior review summary")
+        approval = _read_committed_auth(
+            root, FIGURE7_AUTH, "esfo-topspin-figure7-authorization-v1", head,
+        )
+        content = approval["content"]
+        if (
+            run_root is None or run_root.name != FIGURE7_RUN_NAME
+            or content.get("scope") != "figure7"
+            or content.get("scene_order") != list(SCOPE_SCENES["figure7"])
+            or content.get("run_root_basename") != FIGURE7_RUN_NAME
+            or content.get("run_root_sha256") != canonical_hash(str(run_root.resolve()))
+            or content.get("source_tree_sha256") != identity["source_tree_sha256"]
+            or not isinstance(content.get("input_audit_sha256"), str)
+            or not _SHA256.fullmatch(content["input_audit_sha256"])
+        ):
+            raise ValueError("figure7 authorization does not bind this fixed single-scene run")
+        authorizations = {"figure7": approval}
+        reviewed = approval["review_head"]
+    else:
+        authorizations = {"gate_d": _read_committed_auth(
+            root, GATE_D_AUTH, "esfo-gate-e-authorization-v1", head,
+        )}
+        reviewed = authorizations["gate_d"]["review_head"]
     if _git(
         root, "diff", "--quiet", "--no-ext-diff", "--no-textconv", reviewed, head, "--",
         "esfo", "tests", "containers", "scripts", "pyproject.toml", "setup.py", ".github",
+        *((FIGURE7_DIAGNOSTIC,) if scope == "figure7" else ()),
         check=False,
     ).returncode != 0:
         raise ValueError("TOPSPIN execution is blocked: executable files differ from the reviewed revision")
+    if scope == "figure7":
+        return authorizations
     if scope == "review":
         if review_summary is not None:
             raise ValueError("review scope does not take a prior review summary")
@@ -293,9 +326,9 @@ def _finalize_scene(scene: str, root: Path, plan: dict[str, Any]) -> dict[str, A
 
 
 def summarize_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
-    if ledger.get("schema") != BATCH_SCHEMA or ledger.get("scope") not in {"review", "full"}:
+    if ledger.get("schema") != BATCH_SCHEMA or ledger.get("scope") not in SCOPE_SCENES:
         raise ValueError("invalid TOPSPIN batch ledger")
-    order = TOPSPIN_REVIEW_SCENES if ledger["scope"] == "review" else TOPSPIN_SCENES
+    order = SCOPE_SCENES[ledger["scope"]]
     scenes = _object(ledger.get("scenes"), "ledger scenes")
     if ledger.get("scene_order") != list(order) or set(scenes) != set(order):
         raise ValueError("ledger scene set differs from the frozen denominator")
@@ -352,10 +385,12 @@ def run_batch(
     *, scope: str, raw_root: Path, archive_root: Path, run_root: Path, image_id: str,
     review_summary: Path | None = None, repository: Path = REPOSITORY,
 ) -> dict[str, Any]:
+    if scope not in SCOPE_SCENES:
+        raise ValueError("unrecognized TOPSPIN scope")
     identity = _clean_identity(repository)
-    authorizations = _check_authorizations(repository, scope, identity, review_summary)
+    authorizations = _check_authorizations(repository, scope, identity, review_summary, run_root)
     _verify_image(image_id, identity)
-    order = TOPSPIN_REVIEW_SCENES if scope == "review" else TOPSPIN_SCENES
+    order = SCOPE_SCENES[scope]
     raw_root, archive_root = (path.resolve(strict=True) for path in (raw_root, archive_root))
     run_root = run_root.resolve()
     if (not raw_root.is_dir() or not archive_root.is_dir() or any(
@@ -363,15 +398,26 @@ def run_batch(
         for path in (raw_root, archive_root)
     )):
         raise ValueError("run root and input roots must be separate directories")
+    input_audit = file_identity(raw_root / "acquisition_audit.json")
+    if (
+        scope == "figure7"
+        and input_audit["sha256"] != authorizations["figure7"]["content"]["input_audit_sha256"]
+    ):
+        raise ValueError("figure7 acquisition audit differs from committed approval")
     plan = {
         "schema": BATCH_SCHEMA, "scope": scope, "scene_order": list(order),
         "code_identity": identity, "image_id": image_id, "authorizations": authorizations,
         "launcher_sha256": file_sha256(Path(__file__)),
-        "input_audit": file_identity(raw_root / "acquisition_audit.json"),
+        "input_audit": input_audit,
         "raw_root": str(raw_root), "archive_root": str(archive_root),
         "dataset_attribution": {**TOPSPIN_ATTRIBUTION, "creators": list(TOPSPIN_ATTRIBUTION["creators"])},
     }
-    run_root.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if scope == "figure7":
+        # Reserve exactly one output slot atomically. A prior aborted or
+        # terminal invocation is evidence to inspect, never work to restart.
+        run_root.mkdir(mode=0o700)
+    else:
+        run_root.mkdir(parents=True, exist_ok=True, mode=0o700)
     lock_path = run_root / ".batch.lock"
     if lock_path.is_symlink():
         raise ValueError("batch lock must not be symlinked")
@@ -426,7 +472,7 @@ def main() -> None:
     subcommands = parser.add_subparsers(dest="action", required=True)
     run = subcommands.add_parser("run", help="launch the next never-attempted scene in the specified batch")
     report = subcommands.add_parser("report", help="inspect the durable batch ledger without launching work")
-    run.add_argument("--scope", choices=("review", "full"), required=True)
+    run.add_argument("--scope", choices=tuple(SCOPE_SCENES), required=True)
     run.add_argument("--raw-root", type=Path, required=True)
     run.add_argument("--archive-root", type=Path, required=True)
     run.add_argument("--image-id", required=True)
