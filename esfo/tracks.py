@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 import math
 
@@ -233,11 +234,31 @@ class _DisjointSet:
             self.parent[remove] = keep
 
 
+# Outside this IEEE float64 domain keep the original exhaustive behavior,
+# including nonfinite descriptor means and norm underflow/overflow cases.
+_INDEX_MIN_RADIUS = math.sqrt(np.finfo(np.float64).tiny)
+_INDEX_MAX_MAGNITUDE = math.sqrt(np.finfo(np.float64).max) / 4.0
+
+
+def _association_time_index(
+    descriptors: dict[int, tuple[np.ndarray, np.ndarray]], phi: float,
+) -> tuple[list[float], list[int]] | None:
+    """Build an exact rejection index, not a substitute for the norm gate."""
+    if not _INDEX_MIN_RADIUS <= phi <= _INDEX_MAX_MAGNITUDE or not descriptors:
+        return None
+    values = np.asarray(list(descriptors.values()), dtype=np.float64)
+    if not np.all(np.isfinite(values)) or np.max(np.abs(values)) > _INDEX_MAX_MAGNITUDE:
+        return None
+    ordered = sorted((float(head[0]), cid) for cid, (head, _) in descriptors.items())
+    return [time for time, _ in ordered], [cid for _, cid in ordered]
+
+
 def _merge_clusters_unchecked(
     clusters: tuple[EventCluster, ...] | list[EventCluster],
     *,
     n_sigma: int = 5,
     phi: float = 30.0,
+    candidate_search: str = "time_index",
 ) -> AssociationResult:
     """Apply the frozen order-independent interpretation of paper Eq. (3)."""
     clusters = tuple(sorted(clusters, key=lambda cluster: cluster.cluster_id))
@@ -254,24 +275,40 @@ def _merge_clusters_unchecked(
     phi = float(phi)
     if not math.isfinite(phi) or phi <= 0.0:
         raise ValueError("phi must be positive and finite")
+    if candidate_search not in ("time_index", "exhaustive"):
+        raise ValueError("candidate search must be time_index or exhaustive")
 
     # Descriptors are frozen before any edge or component is constructed.
     descriptors = {
         cluster.cluster_id: cluster.descriptor(n_sigma) for cluster in clusters
     }
+    index = _association_time_index(descriptors, phi) if candidate_search == "time_index" else None
     edges: list[AssociationEdge] = []
     for source in clusters:
         _, tail = descriptors[source.cluster_id]
         candidates: list[tuple[float, float, int]] = []
-        for target in clusters:
-            if target.cluster_id == source.cluster_id:
+        if index is None:
+            target_ids = ids
+        else:
+            head_times, ordered_ids = index
+            tail_time = float(tail[0])
+            # Preserve all boundary candidates. The deliberately loose 2*phi
+            # cutoff, rounded outwards, avoids using a near-threshold rounding
+            # approximation as a rejection. A skipped later head has rounded
+            # dt >= 2*phi; dt^2 is normal and the norm cannot be below phi.
+            upper = math.nextafter(tail_time + 2.0 * phi, math.inf)
+            first = bisect_left(head_times, tail_time)
+            last = bisect_right(head_times, upper, lo=first)
+            target_ids = ordered_ids[first:last]
+        for target_id in target_ids:
+            if target_id == source.cluster_id:
                 continue
-            head, _ = descriptors[target.cluster_id]
+            head, _ = descriptors[target_id]
             if head[0] < tail[0]:
                 continue
             distance = float(np.linalg.norm(head - tail))
             if distance < phi:  # Strict gate in the frozen interpretation.
-                candidates.append((distance, float(head[0]), target.cluster_id))
+                candidates.append((distance, float(head[0]), target_id))
         if candidates:
             distance, _, target_id = min(candidates)
             edges.append(AssociationEdge(source.cluster_id, target_id, distance))

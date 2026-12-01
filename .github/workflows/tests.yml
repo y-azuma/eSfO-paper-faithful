@@ -2,7 +2,7 @@ name: synthetic-tests
 
 on:
   push:
-    branches: [main, codex/paper-faithful-reproduction, codex/efast-native-equivalent]
+    branches: [main, codex/paper-faithful-reproduction, codex/efast-native-equivalent, codex/association-time-index]
   pull_request:
 
 permissions:
