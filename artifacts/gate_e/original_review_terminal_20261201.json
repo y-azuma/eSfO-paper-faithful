@@ -1,0 +1,342 @@
+{
+  "code_identity": {
+    "git_dirty": false,
+    "git_revision": "1a5c0a27a08dbe969a119ce772c6011c3ec0851e",
+    "source_tree_sha256": "51d585b570090e405ee8e556c6f131510fc6aeaa67adbac139d29e2df70fa6fa"
+  },
+  "dataset_attribution": {
+    "concept_doi": "10.5281/zenodo.10884693",
+    "creators": [
+      "Ethan Elms",
+      "Yasir Latif",
+      "Tae Ha Park",
+      "Tat-Jun Chin"
+    ],
+    "dataset": "TOPSPIN",
+    "input_transformation": "lossless events.csv-to-events.npz conversion",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "record_url": "https://zenodo.org/records/10884694",
+    "version_doi": "10.5281/zenodo.10884694"
+  },
+  "failure_counts": {
+    "colmap_execution_failure": 3
+  },
+  "figure_scope": {
+    "fig10": "exploratory matched residuals on the same pixels; not external accuracy",
+    "track_age": "exploratory last minus first associated corner; not continuous visibility"
+  },
+  "image_id": "sha256:8fcbd26cbc22ae4b75f4f596fa7b60114f0a77d924966e8d83baf38af34519c8",
+  "ledger": {
+    "sha256": "4e0901574620a29ef093f4c22cdcfd3058a35f20d0c030dc2e3b8fe1eb28711f",
+    "size_bytes": 8820
+  },
+  "metric_scene_counts": {
+    "fig10_style_matched_reprojection": 0,
+    "track_age": 3
+  },
+  "partial": false,
+  "scene_denominator": 3,
+  "scene_order": [
+    "camera-diagonal-slow",
+    "hubble-perpendicular-med",
+    "tdrs-sideon-fast"
+  ],
+  "scenes": {
+    "camera-diagonal-slow": {
+      "cgroup_memory_peak_bytes": 1766494208,
+      "colmap_saved_diagnostics": {
+        "artifacts": {
+          "database": {
+            "sha256": "cde79e2b21aa7fcd40aaebade0563ed9bdd930d61d85a704a575fc099d8b43ab",
+            "size_bytes": 2088960
+          },
+          "matches": {
+            "sha256": "9ab5fdae0b23e3fc4bb7622913173ce7f3b2727cfff9fb5ce0cc6d5f5a05ca85",
+            "size_bytes": 1571273
+          }
+        },
+        "interpretation": "saved importer and geometry tables only; not stage success or a reconstruction metric",
+        "scope": "forensic_uncheckpointed_saved_artifacts",
+        "status": "available",
+        "value": {
+          "max_raw_rows_per_pair": 13,
+          "raw_correspondence_row_count": 52048,
+          "raw_pair_count": 36835,
+          "two_view_configuration_pair_counts": {
+            "1": 36835
+          },
+          "verified_inlier_row_count": 0
+        }
+      },
+      "container_cleanup_confirmed": true,
+      "elapsed_s": 4516.038590583994,
+      "fig10_style_matched_reprojection": {
+        "reason": "no_verified_successful_reconstruction",
+        "status": "unavailable",
+        "value": null
+      },
+      "first_failure": {
+        "code": "colmap_execution_failure",
+        "detail_code": "RuntimeError",
+        "stage": "colmap"
+      },
+      "frontend_diagnostics": {
+        "artifact": {
+          "sha256": "d41755ff1c9f298113a3bd73dbb541981a512ef0b0718d7437baa7b1f320927d",
+          "size_bytes": 1362
+        },
+        "scope": "checkpoint_verified_frontend",
+        "status": "available",
+        "value": {
+          "cluster_count": 1974,
+          "corner_count": 407502,
+          "density_kept_corner_count": 142268,
+          "event_count": 10905437,
+          "hdbscan_noise_count": 58754,
+          "logical_window_count": 1998,
+          "merged_track_count": 71,
+          "observation_count": 9337,
+          "temporally_overlapping_cluster_pair_count": 7,
+          "temporally_overlapping_track_count": 7,
+          "track_count": 1872
+        }
+      },
+      "raw_eq4_coordinate_audit": {
+        "reason": "not_archived_by_worker",
+        "status": "unavailable",
+        "value": null
+      },
+      "signed_frequency_hz": null,
+      "status": "failed",
+      "track_age": {
+        "artifact": {
+          "sha256": "58ed32e6fe557a965597cc3177f8ede239cbcfe4930eec97fbed6f2b13b9054d",
+          "size_bytes": 30478
+        },
+        "mean_s": 0.1206316132478633,
+        "quantiles_s": {
+          "p0": 0.007748999999999796,
+          "p100": 5.162017000000003,
+          "p25": 0.059589749999999865,
+          "p50": 0.08806800000000112,
+          "p75": 0.13370949999999993,
+          "p90": 0.22028640000000016,
+          "p95": 0.282939
+        },
+        "status": "available",
+        "track_count": 1872,
+        "unit": "seconds"
+      }
+    },
+    "hubble-perpendicular-med": {
+      "cgroup_memory_peak_bytes": 1351041024,
+      "colmap_saved_diagnostics": {
+        "artifacts": {
+          "database": {
+            "sha256": "3bbc9c285fa17634a98a9c533b1150d97226eac500bf4c203e9121600703f4c4",
+            "size_bytes": 89022464
+          },
+          "matches": {
+            "sha256": "3bc931c36bbfc00753136cacf4d93ea794e46e4bbc150660e7de1a16ed3cbfd1",
+            "size_bytes": 81763446
+          }
+        },
+        "interpretation": "saved importer and geometry tables only; not stage success or a reconstruction metric",
+        "scope": "forensic_uncheckpointed_saved_artifacts",
+        "status": "available",
+        "value": {
+          "max_raw_rows_per_pair": 6,
+          "raw_correspondence_row_count": 2041224,
+          "raw_pair_count": 1989150,
+          "two_view_configuration_pair_counts": {
+            "1": 1989150
+          },
+          "verified_inlier_row_count": 0
+        }
+      },
+      "container_cleanup_confirmed": true,
+      "elapsed_s": 3395.985065943998,
+      "fig10_style_matched_reprojection": {
+        "reason": "no_verified_successful_reconstruction",
+        "status": "unavailable",
+        "value": null
+      },
+      "first_failure": {
+        "code": "colmap_execution_failure",
+        "detail_code": "RuntimeError",
+        "stage": "colmap"
+      },
+      "frontend_diagnostics": {
+        "artifact": {
+          "sha256": "7697b9713b72915aef77b1d484d348f59f690ca64e80f88faec8f0f161a79f2a",
+          "size_bytes": 1359
+        },
+        "scope": "checkpoint_verified_frontend",
+        "status": "available",
+        "value": {
+          "cluster_count": 932,
+          "corner_count": 462918,
+          "density_kept_corner_count": 181951,
+          "event_count": 8386638,
+          "hdbscan_noise_count": 12415,
+          "logical_window_count": 1998,
+          "merged_track_count": 134,
+          "observation_count": 7331,
+          "temporally_overlapping_cluster_pair_count": 4,
+          "temporally_overlapping_track_count": 3,
+          "track_count": 647
+        }
+      },
+      "raw_eq4_coordinate_audit": {
+        "reason": "not_archived_by_worker",
+        "status": "unavailable",
+        "value": null
+      },
+      "signed_frequency_hz": null,
+      "status": "failed",
+      "track_age": {
+        "artifact": {
+          "sha256": "8f6e8e4b20f256f7a676510cf726e25ebb8ee8860cab3720ebe7a85e4c033278",
+          "size_bytes": 10878
+        },
+        "mean_s": 0.3118845425038639,
+        "quantiles_s": {
+          "p0": 0.010180000000000291,
+          "p100": 59.976782,
+          "p25": 0.07234999999999854,
+          "p50": 0.13028199999999923,
+          "p75": 0.2172880000000018,
+          "p90": 0.4475728000000002,
+          "p95": 0.746446299999997
+        },
+        "status": "available",
+        "track_count": 647,
+        "unit": "seconds"
+      }
+    },
+    "tdrs-sideon-fast": {
+      "cgroup_memory_peak_bytes": 6788939776,
+      "colmap_saved_diagnostics": {
+        "artifacts": {
+          "database": {
+            "sha256": "20890768c16292a76a8e8aa1f1142b9ebb14f3c79be8599c2e34eb7d95237d26",
+            "size_bytes": 9248768
+          },
+          "matches": {
+            "sha256": "7157b556b0c15a1294988b722e0a7ed9ab97c2a0b3e5a8f37c690ac667398b23",
+            "size_bytes": 7636106
+          }
+        },
+        "interpretation": "saved importer and geometry tables only; not stage success or a reconstruction metric",
+        "scope": "forensic_uncheckpointed_saved_artifacts",
+        "status": "available",
+        "value": {
+          "max_raw_rows_per_pair": 17,
+          "raw_correspondence_row_count": 310066,
+          "raw_pair_count": 172584,
+          "two_view_configuration_pair_counts": {
+            "1": 172572,
+            "2": 10,
+            "3": 2
+          },
+          "verified_inlier_row_count": 185
+        }
+      },
+      "container_cleanup_confirmed": true,
+      "elapsed_s": 17169.39344426102,
+      "fig10_style_matched_reprojection": {
+        "reason": "no_verified_successful_reconstruction",
+        "status": "unavailable",
+        "value": null
+      },
+      "first_failure": {
+        "code": "colmap_execution_failure",
+        "detail_code": "RuntimeError",
+        "stage": "colmap"
+      },
+      "frontend_diagnostics": {
+        "artifact": {
+          "sha256": "606456b4f191fedd86c225f511f88c7ffbd7ada21157f9d7f9eda69cfab74e17",
+          "size_bytes": 1371
+        },
+        "scope": "checkpoint_verified_frontend",
+        "status": "available",
+        "value": {
+          "cluster_count": 4387,
+          "corner_count": 2102962,
+          "density_kept_corner_count": 791595,
+          "event_count": 43142160,
+          "hdbscan_noise_count": 176110,
+          "logical_window_count": 1998,
+          "merged_track_count": 656,
+          "observation_count": 17207,
+          "temporally_overlapping_cluster_pair_count": 310,
+          "temporally_overlapping_track_count": 103,
+          "track_count": 2516
+        }
+      },
+      "raw_eq4_coordinate_audit": {
+        "reason": "not_archived_by_worker",
+        "status": "unavailable",
+        "value": null
+      },
+      "signed_frequency_hz": null,
+      "status": "failed",
+      "track_age": {
+        "artifact": {
+          "sha256": "36ce7f4f654ba097c57f9082910f73fd4d4ec382f73150057caf1086fceb4ae5",
+          "size_bytes": 40782
+        },
+        "mean_s": 0.17543978815580288,
+        "quantiles_s": {
+          "p0": 0.006600000000000363,
+          "p100": 7.163862999999997,
+          "p25": 0.04006275000000005,
+          "p50": 0.07709199999999873,
+          "p75": 0.15913299999999908,
+          "p90": 0.3114955000000009,
+          "p95": 0.5187772499999996
+        },
+        "status": "available",
+        "track_count": 2516,
+        "unit": "seconds"
+      }
+    }
+  },
+  "schema": "esfo-topspin-review-report-v1",
+  "scope": "review",
+  "status_counts": {
+    "completed": 0,
+    "failed": 3,
+    "pending": 0,
+    "running": 0
+  },
+  "summary": {
+    "sha256": "75a695289058f54689395bc545bdbe89ca89f722b9f162d09047550fb20559c7",
+    "size_bytes": 9055
+  },
+  "terminal": true,
+  "unavailable_metrics": {
+    "cad_icp_error_mm": {
+      "reason": "no_authenticated_reference",
+      "status": "unavailable",
+      "value": null
+    },
+    "exact_plot_only_paper_statistics": {
+      "reason": "no_authenticated_reference",
+      "status": "unavailable",
+      "value": null
+    },
+    "frequency_error": {
+      "reason": "no_authenticated_reference",
+      "status": "unavailable",
+      "value": null
+    },
+    "rotation_axis_error": {
+      "reason": "no_authenticated_reference",
+      "status": "unavailable",
+      "value": null
+    }
+  }
+}
