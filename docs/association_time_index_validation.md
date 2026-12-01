@@ -74,3 +74,14 @@ signed frequency stayed at 0.26041910627242965 Hz, with 12,524 factors and
 no nonpositive final depth. The new synthetic container was removed;
 peak cgroup memory was 591,097,856 bytes. The original public job was not
 modified or rerun.
+
+## Independent review
+
+On 2026-12-01, Claude Code reviewed `a5e961a` and the evidence commit
+`6c67e18`, checked both evidence hashes, and approved the Eq. (3) time
+index as equivalent to exhaustive candidate search with no blockers.
+Independent checks covered 3,000 adversarial synthetic cases and four
+explicit exhaustive-fallback cases. The approval applies to method
+equivalence and does not change the scope or source identity of the
+previously authorized TOPSPIN evaluation. Recheck the locked equality
+criteria if the code or native extension changes again.
