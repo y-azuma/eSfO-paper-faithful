@@ -11,7 +11,9 @@ The scene result is terminal, and is separate from both the prior fixed
 
 | Diagnostic | Result |
 |---|---:|
-| Accepted corners (after temporal density gate) | 440,151 |
+| Detected eFAST corner events | 1,079,393 |
+| Corner events after the Eq. (2) spatio-temporal density filter | 440,151 |
+| HDBSCAN clusters / corner events labelled noise | 1,792 / 41,737 |
 | Associated tracks | 1,291 |
 | Logical 30 ms windows / associated observations | 1,998 / 12,910 |
 | Associated observations per window (median / p95 / maximum) | 6 / 10 / 13 |
@@ -29,6 +31,13 @@ exist, but that does not establish continuous visibility or correct physical
 feature identity, and does not increase how many points two windows share.
 The saved raw-to-undistorted Eq. (4) audit passed for the 12,910 observations.
 This does not prove why our feature counts differ from the authors' setup.
+The density filter still retained about 220 corner **events** per logical
+window on average over the entire recording, compared with about 6.46
+final track **observations** per window. An observation summarises a
+track's events within a window; the numbers count different objects and
+are not a rejection rate. They point to the grouping and per-window
+observation stages as the next place to compare with an author trace,
+not to a replacement setting inferred from this run.
 
 [Figure 7](https://arxiv.org/html/2405.06216v1#S7.SS2) shows tracks for one
 revolution, whose boundaries were not specified. This test used the whole
@@ -74,4 +83,15 @@ the input interval/window-to-timestamp mapping and the exact
 COLMAP invocation/version. It would distinguish a discrepancy in the
 front-end observations/associations from different mapper setup. A final
 point cloud or approximate speed labels would not make that comparison
-possible.
+possible. Even the author's per-window keypoint counts would test whether
+the point-count limit already differs before pair matching. If the original
+source becomes available, prefer it as the reference for any subsequent
+port changes.
+
+Claude Code reviewed the terminal evidence commit
+`51fe49df1eff25c5eb6b7b1f7576bb57a165e575`: it independently checked the
+three published JSON hashes, their reported bindings, the test-to-run
+ordering, and the support-count interpretation. The original ledger and
+summary remain on the 4070PC and were hashed there by Codex, not separately
+read by Claude Code. The review's only required correction was to describe
+the Eq. (2) filter as spatio-temporal; no code or run output changed.
