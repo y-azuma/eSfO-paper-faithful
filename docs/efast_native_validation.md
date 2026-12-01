@@ -53,3 +53,47 @@ reference implementation, not a claim of identity with the authors' build.
 4. Request independent review with code and evidence identities. Keep the
    public-data gate closed for this branch until the review and scope are
    explicitly recorded.
+
+## Measured evidence
+
+The [Mac differential](../artifacts/efast_native/d016_frontend_mac.json) ran
+both implementations from the clean, detached `c53940e` source. For 414,721
+events, eFAST took 43.532 s in Python and 0.06656 s in native code. The whole
+front end took 292.087 s and 227.255 s respectively; the other stages also
+varied, so this single pair is not an estimate of exact end-to-end savings.
+The synthetic all-cluster association loop remains dominant. None of these
+times is a TOPSPIN performance measurement.
+
+The exact-match criteria in the procedure above were fixed before the runs:
+both masks and SAE, density data, HDBSCAN labels, cluster/track ordering and
+contents, Eq. (4) observations, corrected views and raw importer input must
+match. The Mac differential passed with 312,204 corners, 120 tracks, 14,133
+observations, and 867,472 correspondence rows in 7,875 pairs. The earlier
+13,000-decision external oracle and the full Mac suite also passed (307
+passed, 3 skipped).
+
+The Mac extension was built with Cython 0.29.37 and Apple clang 21.0.0;
+the separate 4070 worker image uses the same Cython version and Ubuntu GCC
+11.4.0. In both cases the build recipe appends `-fno-fast-math` and
+`-ffp-contract=off`. Timings exclude compilation. Binary identities belong
+to particular builds and are not expected to be portable across compilers.
+For new, unguarded evidence tools, use an explicit detector variant or
+record the resolved implementation and binary hash. Do not replace an old
+reference artifact with output from a checkout that chooses `auto`.
+
+The [4070PC sidecar comparison](../artifacts/efast_native/d016_sidecar_4070.json)
+matched the clean native `c53940e` worker with the archived `48ca751` Python
+worker on the same D-016 raw input. Both completed all eight stages; the
+comparator verified 28 output identities per run and the full checkpoint
+chains. COLMAP inputs, all five compared logical SQLite tables, and all six
+selected COLMAP model files were identical. The 23 arrays across views,
+track ages, orbit/points and matched reprojections matched byte for byte.
+The final signed frequency was 0.26041910627242965 Hz in both runs, with
+12,524 factors, zero final nonpositive depths, and the same LM termination
+and reprojection metrics. No numerical tolerance was applied.
+
+The complete guarded synthetic execution took 664.62 s in the archived
+Python run and 609.00 s in the native run (55.62 s shorter on this fixture).
+These were separate runs, not a controlled repeated timing benchmark.
+The native container was removed and its peak cgroup memory was
+591,605,760 bytes. The original public-data execution was not changed.

@@ -1,0 +1,157 @@
+{
+  "audit_script_sha256": "7b9de6ebd4296ed6e2da6ba08ad4f9834c061d667d150f45f4d9a9794a04539b",
+  "code": {
+    "git_dirty": false,
+    "git_revision": "c53940e3b88eb468940ed5069e7db786b22d218c",
+    "source_tree_sha256": "1b4ad80d9be60eb12df19c71d6e3553f49f49de2ea1e40e64c8089fdb1349c7d"
+  },
+  "colmap_executed": false,
+  "corner_count": 312204,
+  "corner_mask": {
+    "dtype": "|b1",
+    "sha256": "e5e7cb9496ed909e7879e319dba473e37c4e465256be4e8b6796bf8ef4b2d7d4",
+    "shape": [
+      414721
+    ]
+  },
+  "downstream": {
+    "association": {
+      "diagnostics_sha256": "2877aa1ab33aa24215d409c7bde319c0920d5d15950140d690bd9012b0214142",
+      "edge_count": 15228,
+      "ordered_components_sha256": "13ac4f0a142c81aa7baa357ce25669b46d538fc14fafe1359ae99073e7feb3e8",
+      "ordered_edges_sha256": "bf2076b86279f11fc78b86cf66845c396656c421f51d9ef84b46e1fa98cb7e25",
+      "ordered_tracks_sha256": "c2d81263bc6b444165412bcf9434ac9128047bdda67fce67120b3880ced7ae65",
+      "track_count": 120
+    },
+    "clustering": {
+      "cluster_count": 15348,
+      "corner_indices": {
+        "dtype": "<i8",
+        "sha256": "8d7977c1d050e3d5c9d6ce3a320d706760806f242eba06324b6cb22406950b2a",
+        "shape": [
+          168960
+        ]
+      },
+      "labels": {
+        "dtype": "<i8",
+        "sha256": "0ede993c8e37d86114e561cc52ed42b05c9df9e67d2e03bd4df204faac59a514",
+        "shape": [
+          168960
+        ]
+      },
+      "metadata_sha256": "830011ab0ff299680e0b3e6d5879d6b4373e0f0b375faba6f29d05fd654319f2",
+      "ordered_clusters_sha256": "0119773cfbb578db973ef36d802950cb48b4bd1b515609a479adf3c17c1a7c04"
+    },
+    "colmap_raw_matches": {
+      "pair_count": 7875,
+      "row_count": 867472,
+      "text_sha256": "de3a88eadacfee3ee994cb518045d04f8e547185f0ccbed1ef39a2c2913540ce"
+    },
+    "corrected_colmap_views": {
+      "ordered_views_sha256": "e13bf7fa569effd1a7a9b93e9d4be0cf6b7a58539d4a47cfca88fb553e975986",
+      "view_count": 126
+    },
+    "density": {
+      "arrays": {
+        "corner_indices": {
+          "dtype": "<i8",
+          "sha256": "7a6e76f2c1c252aa35cc9701c87982afabe6d51c5d37a9511b8e6731dc70ee83",
+          "shape": [
+            312204
+          ]
+        },
+        "keep": {
+          "dtype": "|b1",
+          "sha256": "3615902d4b715090ad7cc9779716f44a6b8be7602ac35ab91594085ea824b577",
+          "shape": [
+            312204
+          ]
+        },
+        "kept_indices": {
+          "dtype": "<i8",
+          "sha256": "8d7977c1d050e3d5c9d6ce3a320d706760806f242eba06324b6cb22406950b2a",
+          "shape": [
+            168960
+          ]
+        },
+        "scores": {
+          "dtype": "<f8",
+          "sha256": "3b5a09f6cfd47510abc403f9b9c0087bc8642596d38d10069f5068b0e24b6ad3",
+          "shape": [
+            312204
+          ]
+        },
+        "thresholds": {
+          "dtype": "<f8",
+          "sha256": "02d8f22e5c889ee15a252737fa8952f04ab4779814febc2ca4a8de766817d598",
+          "shape": [
+            312204
+          ]
+        }
+      },
+      "kept_count": 168960
+    },
+    "eq4": {
+      "observation_count": 14133,
+      "ordered_observations_sha256": "fb52810926339117646ad50721aa3062ffa9d556b53cd37fe65302370344b07b"
+    }
+  },
+  "efast_wall_speedup": 654.0237650647892,
+  "final_sae": {
+    "dtype": "<f8",
+    "sha256": "5d33483e40a20b5928a0d798448307f18910dd661c7f8ee34f54b46e67c44ec6",
+    "shape": [
+      2,
+      482,
+      640
+    ]
+  },
+  "fixture": {
+    "adapter": "frozen_integer_generator",
+    "event_count": 414721,
+    "integer_event_sha256": "add663b63195dc7004094b1448d17e370466f4b517d1e272a70ace1a9e094d97",
+    "profile": "gate-e-distorted-raw-v1"
+  },
+  "identical": true,
+  "lm_executed": false,
+  "native_binary_sha256": "8b9ec159261297c369fdc01ee99d8dedf6c3bb9c22b8f6a3bd5e4fa658e6a7e8",
+  "public_data_used": false,
+  "runtime": {
+    "packages": {
+      "Cython": "0.29.37",
+      "hdbscan": "0.8.33",
+      "numpy": "1.26.4",
+      "opencv-python-headless": "4.9.0.80",
+      "scipy": "1.13.0"
+    },
+    "platform": {
+      "machine": "arm64",
+      "release": "25.6.0",
+      "system": "Darwin"
+    },
+    "python": {
+      "implementation": "CPython",
+      "version": "3.10.6"
+    }
+  },
+  "schema": "esfo-efast-native-comparison-v1",
+  "scope": "detector_through_colmap_input",
+  "wall_seconds": {
+    "native": {
+      "association": 217.93816641694866,
+      "clustering": 8.3801415420603,
+      "density": 0.612931540934369,
+      "efast": 0.06656066700816154,
+      "eq4_observations": 0.23637795890681446,
+      "frontend_total": 227.25468887505122
+    },
+    "python": {
+      "association": 237.47694274992682,
+      "clustering": 10.240133000072092,
+      "density": 0.5494533339515328,
+      "efast": 43.532258041901514,
+      "eq4_observations": 0.27099495800212026,
+      "frontend_total": 292.08652091701515
+    }
+  }
+}
