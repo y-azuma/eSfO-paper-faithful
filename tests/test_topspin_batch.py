@@ -218,6 +218,7 @@ def test_full_gate_binds_complete_review_scope_and_unchanged_source(tmp_path, mo
     sha = batch.file_sha256(path)
     approved = lambda *_: {"review_head": REVIEW_HEAD, "content": {"review_summary_sha256": sha}}
     monkeypatch.setattr(batch, "_read_committed_auth", approved)
+    monkeypatch.setattr(batch, "_git", lambda *_a, **_k: subprocess.CompletedProcess((), 0, "", ""))
     with pytest.raises(ValueError, match="reviewed 3-scene summary"):
         batch._check_authorizations(tmp_path, "full", CODE, None)
     assert batch._check_authorizations(tmp_path, "full", CODE, path)["review_summary_sha256"] == sha
@@ -228,3 +229,17 @@ def test_full_gate_binds_complete_review_scope_and_unchanged_source(tmp_path, mo
     sha = batch.file_sha256(path)
     with pytest.raises(ValueError, match="terminal frozen-scope"):
         batch._check_authorizations(tmp_path, "full", CODE, path)
+
+
+def test_gate_approval_does_not_carry_over_to_executable_changes(tmp_path, monkeypatch):
+    approved = {"review_head": REVIEW_HEAD, "content": {}}
+    monkeypatch.setattr(batch, "_read_committed_auth", lambda *_: approved)
+    def changed(root, *args, **kwargs):
+        assert root == tmp_path
+        assert args[:7] == ("diff", "--quiet", "--no-ext-diff", "--no-textconv",
+                           REVIEW_HEAD, CODE["git_revision"], "--")
+        assert {"esfo", "containers", "scripts", "setup.py"}.issubset(args[7:])
+        return subprocess.CompletedProcess(args, 1, "", "")
+    monkeypatch.setattr(batch, "_git", changed)
+    with pytest.raises(ValueError, match="executable files differ"):
+        batch._check_authorizations(tmp_path, "review", CODE, None)

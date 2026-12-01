@@ -11,6 +11,18 @@ import numpy as np
 
 from .data import RelativeEventSequence
 
+try:
+    from ._efast_native import detect_validated as _detect_native
+except ModuleNotFoundError as error:
+    if error.name != f"{__package__}._efast_native":
+        raise
+    _detect_native = None
+
+
+def native_available() -> bool:
+    """Whether the compiled CPU kernel is available in this package tree."""
+    return _detect_native is not None
+
 
 # Ordered clockwise as in the public rpg_corner_events criterion.  Coordinates
 # are (dx, dy); an arc may wrap from the final element to the first.
@@ -72,6 +84,7 @@ class _EFastDetectorUnchecked:
         inner_max_arc: int = 6,
         outer_min_arc: int = 4,
         outer_max_arc: int = 8,
+        implementation: str = "auto",
     ) -> None:
         if isinstance(width, bool) or not isinstance(width, (int, np.integer)):
             raise ValueError("width must be a positive integer")
@@ -87,6 +100,13 @@ class _EFastDetectorUnchecked:
         self.inner_max_arc = int(inner_max_arc)
         self.outer_min_arc = int(outer_min_arc)
         self.outer_max_arc = int(outer_max_arc)
+        if implementation not in ("auto", "native", "python"):
+            raise ValueError("eFAST implementation must be auto, native, or python")
+        if implementation == "auto":
+            implementation = "native" if native_available() else "python"
+        if implementation == "native" and not native_available():
+            raise RuntimeError("native eFAST extension is not built")
+        self.implementation = implementation
         self.sae = np.full((2, self.height, self.width), -np.inf, dtype=np.float64)
 
     def reset(self) -> None:
@@ -137,6 +157,20 @@ class _EFastDetectorUnchecked:
         if p.size and not np.all((p == 0) | (p == 1)):
             raise ValueError("polarity must be 0 or 1")
         result = np.zeros(t_ms.size, dtype=np.bool_)
+        if self.implementation == "native":
+            # Keep normal strided views; copy only if the input's address is
+            # not aligned for native scalar access. All validation is shared.
+            t_ms, x, y, p = (
+                a if a.flags.aligned else np.require(a, requirements=["A"])
+                for a in (t_ms, x, y, p)
+            )
+            _detect_native(
+                t_ms, x, y, p, CIRCLE3, CIRCLE4,
+                self.inner_min_arc, self.inner_max_arc,
+                self.outer_min_arc, self.outer_max_arc,
+                self.sae, result.view(np.uint8),
+            )
+            return result
         for index in range(t_ms.size):
             xi, yi, polarity = int(x[index]), int(y[index]), int(p[index])
             surface = self.sae[polarity]
@@ -170,6 +204,7 @@ class EFastDetector(_EFastDetectorUnchecked):
         inner_max_arc: int = 6,
         outer_min_arc: int = 4,
         outer_max_arc: int = 8,
+        implementation: str = "auto",
     ) -> None:
         requested = (
             inner_min_arc, inner_max_arc, outer_min_arc, outer_max_arc,
@@ -184,7 +219,8 @@ class EFastDetector(_EFastDetectorUnchecked):
             inner_max_arc=inner_max_arc,
             outer_min_arc=outer_min_arc,
             outer_max_arc=outer_max_arc,
+            implementation=implementation,
         )
 
 
-__all__ = ["CIRCLE3", "CIRCLE4", "EFastDetector", "has_newest_arc"]
+__all__ = ["CIRCLE3", "CIRCLE4", "EFastDetector", "has_newest_arc", "native_available"]

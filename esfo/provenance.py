@@ -76,12 +76,12 @@ def source_tree_hash(
     repository: str | Path,
     *,
     roots: Iterable[str] = ("esfo", "tests"),
-    top_level_files: Iterable[str] = ("pyproject.toml",),
+    top_level_files: Iterable[str] = ("pyproject.toml", "setup.py"),
 ) -> str:
     """Hash executable sources including uncommitted working-tree content."""
     repository = Path(repository).resolve()
     files: list[Path] = []
-    allowed = {".py", ".toml", ".json", ".jsonc", ".yml", ".yaml", ".txt"}
+    allowed = {".py", ".pyx", ".toml", ".json", ".jsonc", ".yml", ".yaml", ".txt"}
     for root_name in roots:
         root = repository / root_name
         if root.is_dir():

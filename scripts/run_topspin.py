@@ -100,6 +100,13 @@ def _check_authorizations(
     authorizations = {"gate_d": _read_committed_auth(
         root, GATE_D_AUTH, "esfo-gate-e-authorization-v1", head,
     )}
+    reviewed = authorizations["gate_d"]["review_head"]
+    if _git(
+        root, "diff", "--quiet", "--no-ext-diff", "--no-textconv", reviewed, head, "--",
+        "esfo", "tests", "containers", "scripts", "pyproject.toml", "setup.py", ".github",
+        check=False,
+    ).returncode != 0:
+        raise ValueError("TOPSPIN execution is blocked: executable files differ from the reviewed revision")
     if scope == "review":
         if review_summary is not None:
             raise ValueError("review scope does not take a prior review summary")

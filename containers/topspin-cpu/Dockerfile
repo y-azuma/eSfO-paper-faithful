@@ -21,15 +21,16 @@ ENV PATH=/opt/esfo-python/bin:${PATH} PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE
     PYTHONPATH=/opt/esfo
 COPY --from=build /opt/esfo-python /opt/esfo-python
 WORKDIR /opt/esfo
-COPY README.md pyproject.toml ./
+COPY README.md pyproject.toml setup.py ./
 COPY esfo esfo
 COPY tests tests
 COPY scripts scripts
+# The audit imports from /opt/esfo, so build the extension in that tree.
 RUN python3.10 -m pip install --no-cache-dir \
         pip==24.0 setuptools==69.5.1 wheel==0.43.0 Cython==0.29.37 numpy==1.26.4 \
-    && python3.10 -m pip install --no-cache-dir --no-build-isolation '.[colmap,gtsam]' \
+    && python3.10 -m pip install --no-cache-dir --no-build-isolation -e '.[colmap,gtsam]' \
     && python3.10 -m pip check \
-    && python3.10 -c 'import bz2, cv2, gtsam, hdbscan, lzma, sqlite3, ssl; import esfo.topspin_worker'
+    && python3.10 -c 'import bz2, cv2, gtsam, hdbscan, lzma, sqlite3, ssl; from pathlib import Path; from esfo import _efast_native; import esfo.topspin_worker; assert Path(_efast_native.__file__).resolve().parent == Path("/opt/esfo/esfo")'
 RUN printf '%s\n' "${ESFO_GIT_REVISION}" > /opt/esfo/git-revision \
     && printf '%s\n' "${ESFO_SOURCE_SHA256}" > /opt/esfo/source-sha256 \
     && python3.10 -c 'from esfo.provenance import source_tree_hash; from pathlib import Path; assert source_tree_hash(".") == Path("source-sha256").read_text().strip()'

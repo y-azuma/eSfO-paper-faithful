@@ -42,6 +42,27 @@ def test_file_and_source_tree_hashes_are_content_sensitive(tmp_path) -> None:
     assert before != after
 
 
+def test_source_identity_binds_native_sources_and_build_recipe(tmp_path) -> None:
+    package = tmp_path / "esfo"
+    package.mkdir()
+    kernel = package / "_efast_native.pyx"
+    kernel.write_text("def detect(): return 1\n", encoding="utf-8")
+    setup = tmp_path / "setup.py"
+    setup.write_text("# build recipe\n", encoding="utf-8")
+    reference = source_tree_hash(tmp_path)
+
+    # The immutable image and runtime detector identity, not the portable
+    # source hash, identify architecture-dependent binary bytes.
+    (package / "_efast_native.cpython-310-test.so").write_bytes(b"native build")
+    assert source_tree_hash(tmp_path) == reference
+
+    setup.write_text("# changed build recipe\n", encoding="utf-8")
+    assert source_tree_hash(tmp_path) != reference
+    setup.write_text("# build recipe\n", encoding="utf-8")
+    kernel.write_text("def detect(): return 2\n", encoding="utf-8")
+    assert source_tree_hash(tmp_path) != reference
+
+
 def test_run_fingerprint_binds_config_source_and_inputs() -> None:
     dependencies = {"python": "3.10.6", "packages": {"hdbscan": "0.8.33"}}
     base = run_fingerprint(

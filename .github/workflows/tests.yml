@@ -2,7 +2,7 @@ name: synthetic-tests
 
 on:
   push:
-    branches: [main, codex/paper-faithful-reproduction]
+    branches: [main, codex/paper-faithful-reproduction, codex/efast-native-equivalent]
   pull_request:
 
 permissions:
@@ -23,5 +23,6 @@ jobs:
           python -m pip install pip==24.0 setuptools==69.5.1 wheel==0.43.0 Cython==0.29.37 numpy==1.26.4
           python -m pip install --no-build-isolation -e '.[test,colmap,gtsam]'
           python -m pip check
+          python -c 'from esfo import _efast_native; print(_efast_native.__file__)'
       - name: Run synthetic suite
         run: python -m pytest --cov=esfo --cov-report=term-missing

@@ -41,6 +41,9 @@ gtsam = ["gtsam==4.2"]
 [tool.setuptools.packages.find]
 include = ["esfo*"]
 
+[tool.setuptools.package-data]
+esfo = ["_efast_native.pyx"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"

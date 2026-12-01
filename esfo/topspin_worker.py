@@ -435,6 +435,9 @@ def run_topspin_worker(
 
 
 def _runtime_identity(image_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    # The guarded image must not silently fall back to the Python detector.
+    from . import _efast_native
+
     root = _IN_IMAGE_REPOSITORY
     revision = (root / "git-revision").read_text(encoding="ascii").strip()
     source = (root / "source-sha256").read_text(encoding="ascii").strip()
@@ -461,6 +464,8 @@ def _runtime_identity(image_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
     dependencies.update({
         "image_id": image_id, "colmap_source_revision": COLMAP_TAG_COMMIT,
         "colmap_binary_sha256": binary["sha256"], "colmap_help_sha256": _COLMAP_HELP_SHA256,
+        "efast_implementation": "native-cython",
+        "efast_native_binary_sha256": file_identity(Path(_efast_native.__file__))["sha256"],
     })
     return {"git_revision": revision, "source_tree_sha256": source}, dependencies
 

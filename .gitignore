@@ -1,6 +1,8 @@
 .venv/
 __pycache__/
 *.py[cod]
+esfo/_efast_native.*.so
+esfo/_efast_native.*.pyd
 .pytest_cache/
 .coverage
 .coverage.*
