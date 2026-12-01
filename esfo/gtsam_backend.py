@@ -8,7 +8,7 @@ transform, or optimizer retry is introduced here.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib.metadata import PackageNotFoundError, version
 import math
 from types import MappingProxyType
@@ -23,6 +23,13 @@ from .orbit_factor import evaluate_orbit_factor
 
 GTSAM_DISTRIBUTION = "gtsam"
 GTSAM_VERSION = "4.2"
+GTSAM_DEFAULT_LM_MAX_ITERATIONS = 100
+GTSAM_DEFAULT_LM_LAMBDA_UPPER_BOUND = 1e5
+LM_TERMINATION_FAILURE_CODES = MappingProxyType({
+    "maximum_iterations_reached": "optimizer_maximum_iterations",
+    "lambda_upper_bound_reached": "optimizer_lambda_upper_bound",
+    "nonfinite_optimizer_state": "optimizer_nonfinite_state",
+})
 
 
 def assert_gtsam_version() -> None:
@@ -208,6 +215,90 @@ def optimize_orbit_graph(
 
 
 @dataclass(frozen=True)
+class OrbitOptimizationTermination:
+    """Outcome facts from the single GTSAM 4.2 default LM call.
+
+    `iterations` is GTSAM's state counter, not the number of attempted
+    damping trials. A finite return below the limits is not a certificate
+    of convergence, physical correctness, or a specific tolerance branch.
+    Nonfinite readings are encoded as null for JSON serialization.
+    """
+
+    iterations: int
+    max_iterations: int
+    final_lambda: float | None
+    lambda_upper_bound: float
+    initial_error: float | None
+    final_error: float | None
+    max_iterations_reached: bool = field(init=False)
+    lambda_upper_bound_reached: bool | None = field(init=False)
+    reason: str = field(init=False)
+
+    def __post_init__(self) -> None:
+        if (isinstance(self.iterations, bool)
+                or not isinstance(self.iterations, (int, np.integer))
+                or self.iterations < 0):
+            raise ValueError("iterations must be a non-negative integer")
+        object.__setattr__(self, "iterations", int(self.iterations))
+        if (self.max_iterations != GTSAM_DEFAULT_LM_MAX_ITERATIONS
+                or self.lambda_upper_bound != GTSAM_DEFAULT_LM_LAMBDA_UPPER_BOUND):
+            raise ValueError("LM termination limits must be the pinned GTSAM 4.2 defaults")
+        for name in ("initial_error", "final_error", "final_lambda"):
+            value = getattr(self, name)
+            if value is not None:
+                if isinstance(value, bool) or not isinstance(value, (int, float, np.number)):
+                    raise ValueError(f"{name} must be a numeric scalar or null")
+                value = float(value)
+                object.__setattr__(self, name, value if math.isfinite(value) else None)
+        max_reached = self.iterations >= self.max_iterations
+        lambda_reached = (
+            None if self.final_lambda is None else self.final_lambda >= self.lambda_upper_bound
+        )
+        object.__setattr__(self, "max_iterations_reached", max_reached)
+        object.__setattr__(self, "lambda_upper_bound_reached", lambda_reached)
+
+        # GTSAM 4.2 NonlinearOptimizer::defaultOptimize short-circuits its
+        # iteration ceiling before checkConvergence. In LM::tryLambda, only
+        # a rejected step increases lambda; reaching the upper bound returns
+        # the unchanged state. No inference from a residual-size threshold.
+        if any(value is None for value in (self.initial_error, self.final_error, self.final_lambda)):
+            reason = "nonfinite_optimizer_state"
+        elif max_reached:
+            reason = "maximum_iterations_reached"
+        elif lambda_reached:
+            reason = "lambda_upper_bound_reached"
+        else:
+            reason = "returned_below_limits"
+        object.__setattr__(self, "reason", reason)
+
+    @property
+    def failure_code(self) -> str | None:
+        return LM_TERMINATION_FAILURE_CODES.get(self.reason)
+
+
+def _run_default_lm_with_termination(
+    graph: gtsam.NonlinearFactorGraph,
+    initial: gtsam.Values,
+) -> tuple[gtsam.Values, OrbitOptimizationTermination]:
+    assert_gtsam_version()
+    defaults = gtsam.LevenbergMarquardtParams()
+    max_iterations = defaults.getMaxIterations()
+    lambda_upper = defaults.getlambdaUpperBound()
+    if (max_iterations != GTSAM_DEFAULT_LM_MAX_ITERATIONS
+            or lambda_upper != GTSAM_DEFAULT_LM_LAMBDA_UPPER_BOUND):
+        raise RuntimeError("GTSAM 4.2 default LM limits do not match the pinned profile")
+    # Observe defaults separately. Do not pass a parameter object to this
+    # constructor; preserve the same overload and identical single call.
+    optimizer = gtsam.LevenbergMarquardtOptimizer(graph, initial)
+    initial_error = optimizer.error()
+    values = optimizer.optimize()
+    return values, OrbitOptimizationTermination(
+        optimizer.iterations(), max_iterations, optimizer.lambda_(),
+        lambda_upper, initial_error, optimizer.error(),
+    )
+
+
+@dataclass(frozen=True)
 class OrbitOptimizationDiagnostics:
     """Cheirality counts at the two reportable optimizer boundaries."""
 
@@ -232,16 +323,21 @@ class OrbitOptimizationDiagnostics:
 
 @dataclass(frozen=True)
 class OrbitOptimizationResult:
-    """Default-LM result with boundary cheirality diagnostics."""
+    """Default-LM result with boundary cheirality and termination facts."""
 
     values: gtsam.Values
     diagnostics: OrbitOptimizationDiagnostics
+    termination: OrbitOptimizationTermination | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.values, gtsam.Values):
             raise TypeError("values must be gtsam.Values")
         if not isinstance(self.diagnostics, OrbitOptimizationDiagnostics):
             raise TypeError("diagnostics must be OrbitOptimizationDiagnostics")
+        if self.termination is not None and not isinstance(
+            self.termination, OrbitOptimizationTermination,
+        ):
+            raise TypeError("termination must be OrbitOptimizationTermination or None")
 
 
 def count_nonpositive_depth_factors(
@@ -269,7 +365,7 @@ def optimize_orbit_graph_with_diagnostics(
     initial: gtsam.Values,
     bindings: Sequence[OrbitFactorBinding],
 ) -> OrbitOptimizationResult:
-    """Run default LM once and record initial/final cheirality counts.
+    """Run default LM once and record cheirality and termination facts.
 
     ``bindings`` must describe every direct orbit factor in ``graph``.  The
     explicit association avoids relying on opaque ``CustomFactor`` internals
@@ -288,13 +384,14 @@ def optimize_orbit_graph_with_diagnostics(
                 "binding key order does not match its graph factor",
             )
     initial_count = count_nonpositive_depth_factors(initial, bindings_tuple)
-    result = optimize_orbit_graph(graph, initial)
+    result, termination = _run_default_lm_with_termination(graph, initial)
     final_count = count_nonpositive_depth_factors(result, bindings_tuple)
     return OrbitOptimizationResult(
         result,
         OrbitOptimizationDiagnostics(
             len(bindings_tuple), initial_count, final_count,
         ),
+        termination,
     )
 
 
@@ -567,9 +664,10 @@ def build_factor_observations(
 
 __all__ = [
     "FactorObservation", "FactorObservationDiagnostics", "FactorObservationSet",
-    "GTSAM_DISTRIBUTION", "GTSAM_VERSION", "OrbitFactorBinding",
+    "GTSAM_DISTRIBUTION", "GTSAM_VERSION", "LM_TERMINATION_FAILURE_CODES",
+    "OrbitFactorBinding",
     "OrbitFactorKeys", "OrbitFactorMeasurement", "OrbitOptimizationDiagnostics",
-    "OrbitOptimizationResult", "assert_gtsam_version",
+    "OrbitOptimizationResult", "OrbitOptimizationTermination", "assert_gtsam_version",
     "build_factor_observations", "make_orbit_custom_factor",
     "count_nonpositive_depth_factors", "optimize_orbit_graph",
     "optimize_orbit_graph_with_diagnostics",

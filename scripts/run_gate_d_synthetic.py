@@ -45,6 +45,7 @@ from esfo.diagnostics import aggregate_scene_diagnostics
 from esfo.efast import CIRCLE3, CIRCLE4
 from esfo.evaluation import (
     FinalNonpositiveDepthError, build_orbit_reprojection_report,
+    require_reference_lm_termination,
 )
 from esfo.frequency import FFTFrequencyInitialization, initialize_frequency_fft_raw
 from esfo.frontend import FrontendResult, cluster_corners, run_frontend_raw
@@ -53,9 +54,8 @@ from esfo.geometry import (
     initialize_r0,
 )
 from esfo.gtsam_backend import (
-    FactorObservationSet, OrbitFactorBinding, OrbitFactorKeys,
-    OrbitFactorMeasurement, OrbitOptimizationResult,
-    build_factor_observations, make_orbit_custom_factor,
+    FactorObservationSet, OrbitFactorBinding, OrbitFactorKeys, OrbitOptimizationResult,
+    OrbitOptimizationTermination,
     optimize_orbit_graph_with_diagnostics,
 )
 from esfo.pipeline import (
@@ -65,6 +65,7 @@ from esfo.provenance import (
     atomic_write_json, canonical_hash, code_identity, dependency_manifest,
     file_identity,
 )
+from esfo.reference_graph import build_reference_graph
 
 
 WIDTH = 640
@@ -776,6 +777,7 @@ class RunContext:
     bindings: tuple[OrbitFactorBinding, ...] | None = None
     optimization: OrbitOptimizationResult | None = None
     optimization_diagnostics: Any = None
+    optimization_termination: OrbitOptimizationTermination | None = None
     signed_radius: float | None = None
     signed_frequency_hz: float | None = None
     reprojection: Any = None
@@ -859,7 +861,7 @@ def _state_dict(context: RunContext) -> dict[str, Any]:
         "model", "verified_inlier_row_count", "colmap_execution_root",
         "selected_model_summary", "sidecar_commands", "frequency",
         "sidecar_identity",
-        "geometry", "r0", "factors", "optimization_diagnostics",
+        "geometry", "r0", "factors", "optimization_diagnostics", "optimization_termination",
         "signed_radius", "signed_frequency_hz", "reprojection",
     )
     return {
@@ -1241,34 +1243,10 @@ def _build_graph(
             or context.geometry is None or context.frequency is None
             or context.r0 is None):
         raise RuntimeError("optimization prerequisites are unavailable")
-    factors = build_factor_observations(context.views, context.model)
-    graph = gtsam.NonlinearFactorGraph()
-    values = gtsam.Values()
-    global_keys = OrbitFactorKeys.conventional(0)
-    values.insert(global_keys.center_w, context.geometry.center_w)
-    values.insert(global_keys.radius, context.geometry.radius)
-    values.insert(global_keys.frequency_hz, context.frequency.frequency_hz)
-    values.insert(global_keys.R0, gtsam.Rot3(context.r0.rotation))
-    values.insert(global_keys.normal_raw, context.geometry.normal_w)
-    values.insert(global_keys.u_raw, context.geometry.u_w)
-    for point_index, point_w in enumerate(context.model.mapped_points_w):
-        values.insert(
-            OrbitFactorKeys.conventional(point_index).point_w,
-            point_w,
-        )
-    bindings: list[OrbitFactorBinding] = []
-    intrinsic = context.fixture.calibration.camera_matrix
-    for observation in factors.observations:
-        keys = OrbitFactorKeys.conventional(observation.point_index)
-        measurement = OrbitFactorMeasurement(
-            observation.time_s,
-            context.geometry.t_ref_s,
-            intrinsic,
-            observation.observed_xy,
-        )
-        graph.add(make_orbit_custom_factor(keys, measurement))
-        bindings.append(OrbitFactorBinding(keys, measurement))
-    return factors, graph, values, tuple(bindings)
+    return build_reference_graph(
+        context.views, context.model, context.geometry, context.r0,
+        context.frequency.frequency_hz, context.fixture.calibration,
+    )
 
 
 def _optimization_callback(
@@ -1281,13 +1259,14 @@ def _optimization_callback(
         graph, initial, bindings,
     )
     reprojection = build_orbit_reprojection_report(
-        initial, optimization.values, bindings,
+        initial, optimization.values, bindings, termination=optimization.termination,
     )
     context.factors = factors
     context.initial_values = initial
     context.bindings = bindings
     context.optimization = optimization
     context.optimization_diagnostics = optimization.diagnostics
+    context.optimization_termination = optimization.termination
     context.reprojection = reprojection
     global_keys = OrbitFactorKeys.conventional(0)
     signed_radius = optimization.values.atDouble(global_keys.radius)
@@ -1296,9 +1275,14 @@ def _optimization_callback(
     context.signed_frequency_hz = signed_frequency
     output = _json_output(work, "optimization.json", {
         "diagnostics": optimization.diagnostics,
+        "termination": optimization.termination,
         "reprojection": reprojection,
-        "initial_graph_error": graph.error(initial),
-        "final_graph_error": graph.error(optimization.values),
+        "initial_graph_error": (
+            optimization.termination.initial_error if optimization.termination else None
+        ),
+        "final_graph_error": (
+            optimization.termination.final_error if optimization.termination else None
+        ),
         "signed_radius": signed_radius,
         "signed_frequency_hz": signed_frequency,
     })
@@ -1315,6 +1299,7 @@ def _optimization_callback(
             ),
             "signed_radius": signed_radius,
             "signed_frequency_hz": signed_frequency,
+            "termination": optimization.termination,
         },
     )
 
@@ -1330,6 +1315,9 @@ def _scene_report_callback(
             context.optimization_diagnostics.final_nonpositive_depth_count,
             context.optimization_diagnostics.factor_count,
         )
+    require_reference_lm_termination(
+        None if context.optimization_termination is None else context.optimization_termination.reason,
+    )
     required = (
         context.frontend, context.views, context.model, context.geometry,
         context.frequency, context.factors, context.optimization_diagnostics,
@@ -1383,6 +1371,7 @@ def _scene_report_callback(
         "requires_sidecar_evidence": context.colmap_mode != "sidecar",
         "first_failure": None,
         "scene_diagnostics": diagnostics,
+        "optimizer_termination": context.optimization_termination,
         "reprojection_report": context.reprojection,
     }
     output = _json_output(work, "scene_evidence.json", evidence)

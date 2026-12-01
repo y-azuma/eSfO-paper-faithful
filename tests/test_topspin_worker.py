@@ -17,7 +17,9 @@ import pytest
 
 from esfo import topspin_worker as worker
 from esfo.colmap import Calibration, iter_pair_matches
-from esfo.gtsam_backend import OrbitFactorKeys, count_nonpositive_depth_factors
+from esfo.gtsam_backend import (
+    OrbitFactorKeys, OrbitOptimizationTermination, count_nonpositive_depth_factors,
+)
 from esfo.topspin_input import VerifiedTopspinScene
 from esfo.tracks import TrackObservation
 
@@ -375,3 +377,42 @@ def test_final_cheirality_keeps_evidence_but_fails_scene(
     with np.load(matched, allow_pickle=False) as residuals:
         assert residuals["keys"].shape == (WINDOWS * POINT_COUNT, 5)
         assert residuals["orbit_residual_xy"].shape == (0, 2)
+
+
+@pytest.mark.parametrize(
+    ("iteration_count", "damping", "code"),
+    [(100, 0.001, "optimizer_maximum_iterations"),
+     (2, 100_000.0, "optimizer_lambda_upper_bound")],
+)
+def test_lm_limit_keeps_checkpoint_and_invalidates_primary_report(
+    scene, tmp_path, synthetic_frontend, synthetic_colmap, monkeypatch,
+    iteration_count, damping, code,
+) -> None:
+    synthetic_colmap()
+    original = worker.optimize_orbit_graph_with_diagnostics
+
+    def limit(graph, initial, bindings):
+        result = original(graph, initial, bindings)
+        return replace(result, termination=OrbitOptimizationTermination(
+            iteration_count, 100, damping, 100_000.0,
+            result.termination.initial_error, result.termination.final_error,
+        ))
+
+    monkeypatch.setattr(worker, "optimize_orbit_graph_with_diagnostics", limit)
+    root = tmp_path / "run"
+    _run(scene, root)
+    payload = _result(root)
+    assert payload["status"] == "failed"
+    assert payload["first_failure"]["code"] == code
+    assert payload["stages"][-2]["status"] == "completed"
+    data = payload["diagnostics"]["optimization"]["value"]
+    assert data["termination"]["iterations"] == iteration_count
+    assert data["termination"]["final_lambda"] == damping
+    for name in ("before_primary", "after_primary"):
+        assert data["orbit_reprojection"][name] == {
+            "status": "unavailable", "reason": code, "value": None,
+        }
+    assert data["orbit_reprojection"]["after_in_front"]["diagnostic_only"] is True
+    assert data["matched_colmap_comparison"] == {
+        "status": "unavailable", "reason": code, "value": None,
+    }

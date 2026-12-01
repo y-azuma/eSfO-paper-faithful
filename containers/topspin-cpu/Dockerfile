@@ -17,12 +17,14 @@ RUN mkdir -p /tmp/cpython \
 FROM ${COLMAP_PARENT}
 ARG ESFO_GIT_REVISION
 ARG ESFO_SOURCE_SHA256
-ENV PATH=/opt/esfo-python/bin:${PATH} PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+ENV PATH=/opt/esfo-python/bin:${PATH} PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/opt/esfo
 COPY --from=build /opt/esfo-python /opt/esfo-python
 WORKDIR /opt/esfo
 COPY README.md pyproject.toml ./
 COPY esfo esfo
 COPY tests tests
+COPY scripts scripts
 RUN python3.10 -m pip install --no-cache-dir \
         pip==24.0 setuptools==69.5.1 wheel==0.43.0 Cython==0.29.37 numpy==1.26.4 \
     && python3.10 -m pip install --no-cache-dir --no-build-isolation '.[colmap,gtsam]' \

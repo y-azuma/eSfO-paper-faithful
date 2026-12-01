@@ -24,6 +24,7 @@ from .colmap import (
 from .config import REFERENCE_FRONTEND
 from .evaluation import (
     FinalNonpositiveDepthError, build_orbit_reprojection_report, classify_scene_failure,
+    require_reference_lm_termination,
 )
 from .frequency import initialize_frequency_fft_raw
 from .frontend import run_frontend_raw
@@ -312,12 +313,15 @@ def run_topspin_worker(
         if not bindings:
             raise ValueError("no D-009 observations have a unique point initialization")
         result = optimize_orbit_graph_with_diagnostics(graph, initial, bindings)
-        reprojection = build_orbit_reprojection_report(initial, result.values, bindings)
+        reprojection = build_orbit_reprojection_report(
+            initial, result.values, bindings, termination=result.termination,
+        )
         globals_ = OrbitFactorKeys.conventional(0)
         diagnostics = {
             **asdict(result.diagnostics),
             "signed_radius": result.values.atDouble(globals_.radius),
             "signed_frequency_hz": result.values.atDouble(globals_.frequency_hz),
+            "termination": result.termination,
         }
         factor_counts = asdict(factors.diagnostics)
         factor_counts["registered_factor_ratio"] = (
@@ -344,14 +348,26 @@ def run_topspin_worker(
         )
         outputs = {"parameters": parameter_path}
         try:
-            comparison = build_topspin_reprojection_comparison(
-                model=model, views=views, calibration=scene.calibration,
-                factors=factors, bindings=bindings, optimization=result,
-            )
-            comparison_data = comparison.metadata()
-            comparison_path = directory / "matched_reprojection.npz"
-            np.savez(comparison_path, **comparison.arrays())
-            outputs["matched_reprojection"] = comparison_path
+            if result.diagnostics.final_nonpositive_depth_count:
+                # Keep matched observation keys but report no residuals under
+                # the already frozen final cheirality failure.
+                outcome = None
+            else:
+                outcome = (
+                    result.termination.failure_code if result.termination is not None
+                    else "optimizer_termination_unavailable"
+                )
+            if outcome:
+                comparison_data = {"status": "unavailable", "reason": outcome, "value": None}
+            else:
+                comparison = build_topspin_reprojection_comparison(
+                    model=model, views=views, calibration=scene.calibration,
+                    factors=factors, bindings=bindings, optimization=result,
+                )
+                comparison_data = comparison.metadata()
+                comparison_path = directory / "matched_reprojection.npz"
+                np.savez(comparison_path, **comparison.arrays())
+                outputs["matched_reprojection"] = comparison_path
         except ValueError as error:
             # Fig. 10's common-observation comparison is secondary: a
             # diagnostic inconsistency cannot redefine method success.
@@ -371,6 +387,7 @@ def run_topspin_worker(
         count = optimization["final_nonpositive_depth_count"]
         if count:
             raise FinalNonpositiveDepthError(count, optimization["factor_count"])
+        require_reference_lm_termination((optimization["termination"] or {}).get("reason"))
         data = {"unavailable_metrics": UNAVAILABLE}
         return StageExecution({"scene": save("scene_report", directory, data)}, data)
 

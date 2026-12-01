@@ -99,6 +99,11 @@ that register.
 - If direct GTSAM reports an indeterminate/singular linear system, count a
   reference-path failure. Do not add a prior or change solver/variables as a
   recovery action.
+- Run the default LM once and record actual final iterations and damping,
+  their pinned limits, final loss, and the D-015 termination class. Reaching
+  either limit or returning a non-finite summary is a failure with primary
+  metrics unavailable. Finishing below the limits does not identify the
+  exact termination tolerance and is not proof of convergence.
 - Before orbit optimization, freeze and record the D-009 factor set: total
   factors; factors in registered and unregistered logical windows; factors
   present and absent from selected-model point tracks; missing track/window

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import asdict
+import json
 import math
 
 import gtsam
@@ -12,6 +14,7 @@ from esfo.colmap import (
 from esfo.geometry import RegisteredTrajectory
 from esfo.gtsam_backend import (
     GTSAM_VERSION, OrbitFactorBinding, OrbitFactorKeys, OrbitFactorMeasurement,
+    OrbitOptimizationTermination, _run_default_lm_with_termination,
     assert_gtsam_version, build_factor_observations,
     count_nonpositive_depth_factors, make_orbit_custom_factor,
     optimize_orbit_graph, optimize_orbit_graph_with_diagnostics,
@@ -167,6 +170,62 @@ def test_default_lm_runs_direct_custom_factor_without_prior_or_retry() -> None:
     assert result.size() == values.size() == 7
 
 
+@pytest.mark.parametrize(("fixture", "reason", "accepted"), [
+    ("smooth", "returned_below_limits", 2),
+    ("reject_every_trial", "lambda_upper_bound_reached", 0),
+    ("slow_accepted_steps", "maximum_iterations_reached", 100),
+])
+def test_pinned_lm_boundaries_on_actual_gtsam_optimizer(fixture, reason, accepted) -> None:
+    # Test-only scalar factors force the three control-flow routes. A
+    # deliberately inconsistent derivative on the last two fixtures is
+    # solely for testing GTSAM termination, never part of the orbit model.
+    key = gtsam.symbol("x", 0)
+    initial = gtsam.Values()
+    initial.insert(key, 0.0)
+    graph = gtsam.NonlinearFactorGraph()
+
+    def probe(_factor, values, jacobians):
+        x = values.atDouble(key)
+        if jacobians is not None:
+            jacobians[0] = np.asarray([[100.0 if fixture == "slow_accepted_steps" else 1.0]])
+        if fixture == "reject_every_trial":
+            return np.asarray([1.0 if x == 0.0 else 2.0])
+        return np.asarray([x - 10.0])
+
+    graph.add(gtsam.CustomFactor(gtsam.noiseModel.Isotropic.Sigma(1, 1.0), [key], probe))
+    direct = gtsam.LevenbergMarquardtOptimizer(graph, initial)
+    direct_result = direct.optimize()
+    observed, termination = _run_default_lm_with_termination(graph, initial)
+
+    assert observed.atDouble(key) == direct_result.atDouble(key)
+    assert termination.reason == reason
+    assert termination.iterations == direct.iterations() == accepted
+    assert termination.max_iterations == 100
+    assert termination.final_lambda == direct.lambda_()
+    assert termination.lambda_upper_bound == 1e5
+    assert termination.final_error == direct.error()
+    assert termination.initial_error == graph.error(initial)
+    serialized = json.loads(json.dumps(asdict(termination), allow_nan=False))
+    assert serialized["max_iterations_reached"] is (fixture == "slow_accepted_steps")
+    assert serialized["lambda_upper_bound_reached"] is (fixture == "reject_every_trial")
+    if fixture == "reject_every_trial":
+        assert termination.final_lambda >= termination.lambda_upper_bound
+        assert termination.initial_error == termination.final_error
+
+
+def test_nonfinite_lm_state_has_no_fabricated_numeric_reading() -> None:
+    outcome = OrbitOptimizationTermination(1, 100, 1e-5, 1e5, 10.0, math.nan)
+    assert outcome.final_error is None
+    assert outcome.reason == "nonfinite_optimizer_state"
+    assert outcome.failure_code == "optimizer_nonfinite_state"
+    assert outcome.max_iterations_reached is False
+    assert outcome.lambda_upper_bound_reached is False
+    unknown_lambda = OrbitOptimizationTermination(100, 100, math.inf, 1e5, 10.0, 1.0)
+    assert unknown_lambda.reason == "nonfinite_optimizer_state"
+    assert unknown_lambda.max_iterations_reached is True
+    assert unknown_lambda.lambda_upper_bound_reached is None
+
+
 def test_cheirality_penalty_has_zero_jacobian_and_lm_does_not_abort() -> None:
     keys, measurement, values = _factor_fixture()
     behind_point = _point_for_camera_point(
@@ -198,6 +257,8 @@ def test_cheirality_penalty_has_zero_jacobian_and_lm_does_not_abort() -> None:
     assert optimized.diagnostics.factor_count == 1
     assert optimized.diagnostics.initial_nonpositive_depth_count == 1
     assert optimized.diagnostics.final_nonpositive_depth_count == 1
+    assert optimized.termination is not None
+    assert optimized.termination.reason == "returned_below_limits"
     # The frozen zero-Jacobian penalty makes the invalid state stationary,
     # but crucially the CustomFactor no longer aborts the complete LM call.
     np.testing.assert_array_equal(

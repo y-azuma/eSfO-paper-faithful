@@ -10,15 +10,18 @@ from esfo.colmap import ColmapPipelineError
 from esfo.evaluation import (
     FinalNonpositiveDepthError,
     MetricAvailability,
+    OrbitOptimizationTerminationError,
     ResidualSummary,
     SceneFailureRecord,
     build_orbit_reprojection_report,
     classify_scene_failure,
+    require_reference_lm_termination,
     summarize_residuals,
 )
 from esfo.frequency import FrequencyInitializationError
 from esfo.gtsam_backend import (
     OrbitFactorBinding, OrbitFactorKeys, OrbitFactorMeasurement,
+    OrbitOptimizationTermination,
 )
 from esfo.orbit_factor import OrbitFactorError, evaluate_orbit_factor
 from esfo.provenance import canonical_json
@@ -232,6 +235,43 @@ def test_initial_behind_camera_is_only_a_separate_in_front_diagnostic() -> None:
     assert report.after_primary.status == "available"
     assert report.before_in_front.metric.reason == "no_in_front_factors"
     assert report.before_in_front.diagnostic_only is True
+
+
+@pytest.mark.parametrize(("iterations", "lambda_", "reason", "code"), [
+    (100, 1e-5, "maximum_iterations_reached", "optimizer_maximum_iterations"),
+    (0, 1e5, "lambda_upper_bound_reached", "optimizer_lambda_upper_bound"),
+    (5, math.inf, "nonfinite_optimizer_state", "optimizer_nonfinite_state"),
+])
+def test_lm_failed_state_masks_primary_metrics_but_keeps_diagnostics(
+    iterations, lambda_, reason, code,
+) -> None:
+    keys, measurement, values = _factor_fixture()
+    termination = OrbitOptimizationTermination(iterations, 100, lambda_, 1e5, 12.0, 1.0)
+    report = build_orbit_reprojection_report(
+        values, values, (OrbitFactorBinding(keys, measurement),), termination=termination,
+    )
+    assert termination.reason == reason
+    assert report.before_primary == report.after_primary == MetricAvailability(
+        "unavailable", code, None,
+    )
+    assert report.before_in_front.metric.status == report.after_in_front.metric.status == "available"
+    assert report.before_in_front.diagnostic_only and report.after_in_front.diagnostic_only
+    with pytest.raises(OrbitOptimizationTerminationError) as raised:
+        require_reference_lm_termination(termination)
+    record = classify_scene_failure(raised.value, stage="metrics")
+    assert record.code == code and record.detail_code == reason
+
+
+def test_finite_below_bound_is_passage_not_convergence_and_unknown_fails_closed() -> None:
+    outcome = OrbitOptimizationTermination(5, 100, 1e-5, 1e5, 12.0, 1.0)
+    require_reference_lm_termination(outcome)
+    require_reference_lm_termination(outcome.reason)
+    for invalid in (None, "converged", "unknown"):
+        with pytest.raises(OrbitOptimizationTerminationError) as raised:
+            require_reference_lm_termination(invalid)
+        assert classify_scene_failure(raised.value, stage="metrics").code == (
+            "optimizer_termination_unavailable"
+        )
 
 
 @pytest.mark.parametrize(

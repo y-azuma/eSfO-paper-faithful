@@ -16,7 +16,10 @@ import numpy as np
 
 from .colmap import ColmapPipelineError
 from .frequency import FrequencyInitializationError
-from .gtsam_backend import OrbitFactorBinding, _factor_evaluation
+from .gtsam_backend import (
+    LM_TERMINATION_FAILURE_CODES, OrbitFactorBinding, OrbitOptimizationTermination,
+    _factor_evaluation,
+)
 from .orbit_factor import OrbitFactorError
 
 
@@ -30,6 +33,8 @@ SCENE_FAILURE_CODES = frozenset({
     "colmap_method_failure",
     "geometry_initialization_failure",
     "optimizer_indeterminate_linear_system",
+    "optimizer_termination_unavailable",
+    *LM_TERMINATION_FAILURE_CODES.values(),
     "orbit_factor_normal_degenerate",
     "orbit_factor_u_degenerate",
     "orbit_factor_projection_nonfinite",
@@ -81,6 +86,31 @@ class FinalNonpositiveDepthError(RuntimeError):
         )
 
 
+class OrbitOptimizationTerminationError(RuntimeError):
+    """A final LM state cannot support primary reference metrics."""
+
+    def __init__(self, reason: str | None) -> None:
+        self.reason = reason
+        self.code = LM_TERMINATION_FAILURE_CODES.get(
+            reason, "optimizer_termination_unavailable",
+        )
+        super().__init__(f"{self.code}: default LM outcome {reason!r}")
+
+
+def require_reference_lm_termination(
+    termination: OrbitOptimizationTermination | str | None,
+) -> None:
+    """See a nonfailed finite return before accepting reference LM results.
+
+    The serialized reason may be read from a verified optimization-stage
+    checkpoint. This guard reports outcomes; it does not modify the solver,
+    choose a different iterate, or claim convergence below either limit.
+    """
+    reason = termination.reason if isinstance(termination, OrbitOptimizationTermination) else termination
+    if reason != "returned_below_limits":
+        raise OrbitOptimizationTerminationError(reason if isinstance(reason, str) else None)
+
+
 @dataclass(frozen=True)
 class SceneFailureRecord:
     """Stable first-failure identity for one reference scene."""
@@ -120,6 +150,9 @@ def classify_scene_failure(error: BaseException, *, stage: str) -> SceneFailureR
     if isinstance(error, FinalNonpositiveDepthError):
         code = "final_nonpositive_depth"
         detail = error.code
+    elif isinstance(error, OrbitOptimizationTerminationError):
+        code = error.code
+        detail = error.reason or error.code
     elif isinstance(error, OrbitFactorError):
         code = {
             "normal_degenerate": "orbit_factor_normal_degenerate",
@@ -338,15 +371,20 @@ def build_orbit_reprojection_report(
     initial_values: gtsam.Values,
     final_values: gtsam.Values,
     bindings: Sequence[OrbitFactorBinding],
+    *,
+    termination: OrbitOptimizationTermination | None = None,
 ) -> OrbitReprojectionReport:
     """Evaluate frozen factors before and after optimization.
 
-    A nonzero final cheirality count invalidates both primary distributions.
+    A nonzero final cheirality count or a reported failed LM termination
+    invalidates both primary distributions.
     When only the initial state has invalid depths, the before distribution is
     unavailable rather than silently dropping factors.  Positive-depth-only
     values remain separately labelled diagnostics and never affect success.
     """
 
+    if termination is not None and not isinstance(termination, OrbitOptimizationTermination):
+        raise TypeError("termination must be OrbitOptimizationTermination or None")
     bindings_tuple = tuple(bindings)
     before = _diagnostic_at_values(initial_values, bindings_tuple)
     after = _diagnostic_at_values(final_values, bindings_tuple)
@@ -361,6 +399,9 @@ def build_orbit_reprojection_report(
         unavailable = MetricAvailability(
             "unavailable", "final_nonpositive_depth", None,
         )
+        before_primary = after_primary = unavailable
+    elif termination is not None and termination.failure_code is not None:
+        unavailable = MetricAvailability("unavailable", termination.failure_code, None)
         before_primary = after_primary = unavailable
     else:
         assert after.metric.status == "available"
@@ -379,8 +420,8 @@ def build_orbit_reprojection_report(
 __all__ = [
     "FinalNonpositiveDepthError",
     "InFrontResidualDiagnostic", "MetricAvailability",
-    "OrbitReprojectionReport", "ResidualSummary",
+    "OrbitOptimizationTerminationError", "OrbitReprojectionReport", "ResidualSummary",
     "COLMAP_METHOD_FAILURE_DETAIL_CODES", "SCENE_FAILURE_CODES",
     "SceneFailureRecord", "build_orbit_reprojection_report",
-    "classify_scene_failure", "summarize_residuals",
+    "classify_scene_failure", "require_reference_lm_termination", "summarize_residuals",
 ]

@@ -1,6 +1,10 @@
 # Gate D integration and resource-evidence report
 
-Status: **candidate passed by Codex; independent Claude Code review pending**.
+Status: **independent review completed; changes requested before Gate E**.
+The reviewer accepted N6, the stage/resume design, and the existing N5
+diagnostic aggregation. E1 (distorted raw-event end-to-end evidence using
+the public runner) and E2 (LM termination reporting) remain outstanding
+until focused re-review.
 
 This report covers only deterministic synthetic evidence. No TOPSPIN scene or
 other public-data result was executed, inspected, or used to choose a method,
@@ -82,12 +86,17 @@ frequency was `0.2604221814027207 Hz`. Primary reprojection RMSE changed from
 `13.04051753307362 px` before optimization to `0.4167026021796618 px` after
 optimization over the same 12,319 factors. This is synthetic internal
 self-consistency, not evidence of TOPSPIN accuracy or paper-level performance.
+The fixture was designed to cover one physical rotation with a non-symmetric
+point cloud; that construction explains why FFT selected the first positive
+bin. It does not verify whether the frozen raw FFT selects a fundamental
+versus a harmonic for a symmetric real target. The public runner reports the
+selected bin without correcting it.
 
 ## Pre-registered scale proof (N6)
 
 The reference host was Linux `6.8.0-151-generic`, a 13th Gen Intel Core
 i5-13400F with 10 physical / 16 logical cores and 33,475,547,136 bytes of
-RAM. Complete Linux process trees were sampled every 10 ms. No external
+RAM (Linux `/proc/meminfo`). Complete Linux process trees were sampled every 10 ms. No external
 chunking, subsampling, or approximation was used.
 
 | Scope | Frozen dimensions | Wall time | Peak RSS |
@@ -108,6 +117,15 @@ is:
 - binary SHA-256:
   `94e23e91028950818ff9fe7fa5b3dbead7bd2e0ba3d3ef165eb533e47e9f846b`.
 
+Scale warning, not a public-runtime prediction: the importer measured about
+51.2 ms per verified pair on this specific 512-track-per-pair fixture.
+Exactly 60 s gives up to 1,999 logical windows under Eq. (4), or 1,997,001
+pairs if all share tracks. At that synthetic rate, verification alone would
+take about 28.4 hours, before the mapper; actual pair counts, correspondences
+and solver costs differ. The frozen 24 h scene cap remains. A timeout is
+reported in the denominator; changing all-pairs matching, time windows, or
+scene coverage is a new interpretation, not a recovery action.
+
 ## Focused calibration and failure-classification follow-up
 
 The canonical raw-event fixture intentionally uses zero lens distortion. A
@@ -118,7 +136,8 @@ parses a synthetic `calib.txt`, applies frozen OpenCV inverse distortion to
 the distorted Eq. (4)-style observations, and verifies the corrected views
 with the same real COLMAP 3.9.1 binary, fixed PINHOLE camera, and raw importer.
 It reuses the Gate B synthetic geometry, not a public scene, and does not
-replace or modify either canonical fixture.
+replace or modify either canonical fixture. This is focused adapter-to-COLMAP
+evidence, not E1's complete raw-event run.
 
 - Maximum difference from the known undistorted pixel: `4.51e-11 px`
   (existing synthetic tolerance: `1e-6 px`).
@@ -134,11 +153,15 @@ optimization boundary. A regression test triggers the native exception in
 a separate underconstrained graph. The reference optimizer, parameters,
 observations, and one-attempt policy are unchanged.
 
-## Candidate conclusion
+## Review disposition
 
-Codex finds the pre-registered Gate D contracts satisfied and proposes closing
-N5 and N6. This conclusion is not final until Claude Code independently checks
-the implementation, raw-manifest hashes, portable projection, and report.
+Claude Code independently checked the review branch at `a613945`, confirmed
+218 unit tests and the earlier source/implementation checks, and accepted
+the synthetic N6 measurements as supplied without claiming to have
+recomputed the raw manifests. The focused review must resolve E1 and E2
+before Gate E. The reviewer also verified that an otherwise valid COLMAP
+execution without a model (e.g. too few verified tracks for initialization)
+must be reported as a method failure, not a validator failure.
 Regardless of approval, synthetic success does not establish public-data
 performance. A later public run must retain every failure in its denominator,
 must not change the frozen interpretation from observed TOPSPIN behavior, and

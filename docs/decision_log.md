@@ -452,6 +452,49 @@ HDBSCAN, COLMAP, FFT, geometry, and GTSAM remain the original unquantized
 method inputs. Quantization must never be applied to method execution or used
 to relax a numerical validation.
 
+## D-015 - Default LM limits and scene reporting
+
+Before running public data, read the pinned GTSAM 4.2 source at
+[`NonlinearOptimizer.cpp` lines 58--106](https://github.com/borglab/gtsam/blob/4f66a491ffc83cf092d0d818b11dc35135521612/gtsam/nonlinear/NonlinearOptimizer.cpp#L58-L106)
+and
+[`LevenbergMarquardtOptimizer.cpp` lines 208--233](https://github.com/borglab/gtsam/blob/4f66a491ffc83cf092d0d818b11dc35135521612/gtsam/nonlinear/LevenbergMarquardtOptimizer.cpp#L208-L233).
+Run the same default LM exactly once. Do not set parameters, inject a hook,
+or change the solver. The public Python API exposes final iteration count,
+damping, and cost, not the exact stopping tolerance. Use the following
+reporting rules:
+
+- A finite return below both pinned bounds is reported as
+  `returned_below_limits`, not certified convergence.
+- Reaching the default outer-iteration cap or damping upper bound is
+  conservatively counted as a failed reference scene, since successful
+  stopping cannot be established from the public API at those bounds.
+  Preserve the optimizer state and both bound flags; primary reprojection
+  metrics are unavailable. Secondary positive-depth-only diagnostics remain
+  explicitly non-primary, when computable.
+- A non-finite optimizer summary is a separate failure; the invalid value
+  is null, never a reported metric. Any final non-positive depth remains
+  the existing distinct failure; record LM facts even when both apply.
+- Record every first failure, keep it in the denominator, and do not
+  extend the iteration limit, widen damping bounds, add priors, change
+  initialization, or retry. These are report/eligibility conventions for
+  the reproduced method, not claimed author settings.
+
+## D-016 - Nonzero-distortion raw-event check for the public runner
+
+E1 uses an additional synthetic-only input; it does not change the
+canonical D-013 fixture. Reuse D-013's point and orbit recipe, with radial
+coefficient `k1=0.006`, other distortion coefficients zero, a fixed
+640×482 synthetic sensor, and project through the distortion model
+before rounding/pulse generation. The frozen 414,721-row integer events
+SHA-256 is `add663b63195dc7004094b1448d17e370466f4b517d1e272a70ace1a9e094d97`.
+The frozen CSV SHA-256 is
+`acb3eb5407af058b933d25b729970a83b5a6992b15dfea90510daf2c4ec86aae`.
+Verify the synthetic CSV, calibration, and decoded arrays, then run all
+eight ordinary TOPSPIN worker stages in the same pinned, bounded image.
+The generator's projected centres are available only for a post-run check
+that the durable observations were actually corrected. No TOPSPIN input,
+settings change, or accuracy target is used to choose this fixture.
+
 ## Change log
 
 | Date | Decision | Evidence | Agreed by |
@@ -473,4 +516,5 @@ to relax a numerical validation.
 | 2026-11-24 | D-013 froze a separate 120-point canonical-sidecar raw fixture because the unchanged COLMAP mapper requires 100 initial-pair inliers; the 18-point fixture remains unit-only. Mac and 4070 front-end runs agreed on a 106-track all-pairs raw margin. Actual verified inliers and mapper completion remain unproven until canonical sidecar execution. | Deterministic synthetic fixture; two fresh front-end executions; no public data | Codex implementation/audit; Gate D final review pending |
 | 2026-11-24 | D-014 froze the clean-commit Linux N6 benchmark at 168,960 HDBSCAN events, 32 generated clusters, 128 views, 512 complete tracks, and 10 ms `/proc` sampling. It separates auxiliary raw-SQLite preparation from actual pinned `matches_importer` geometric verification and excludes mapper runtime. Cross-platform semantic fixture identities use 1e-9 quantization for hashing only; method inputs remain unquantized. | Deterministic synthetic scale design, Mac/Linux identity comparison, and noncanonical tiny/medium feasibility probes; no public data | Codex implementation/audit; Gate D final review pending |
 | 2026-12-01 | The clean `7688b51` canonical sidecar integration completed all eight stages, lossless N5 aggregation, partial/full exact resume, and first-failure stop proofs. The separately pre-registered Linux N6 run completed all three measurement scopes. A path-free exporter rejects contract or identity drift and records the raw manifest hashes. No TOPSPIN or other public scene was executed. Codex proposes closing N5/N6; Gate D remains blocked on independent review. | Integrated manifest `02b0210b...`; N6 manifest `8a9938d5...`; [`gate_d_report.md`](gate_d_report.md); portable summary `bb1cabad...` | Codex candidate; Claude Code review pending |
+| 2026-12-01 | Initial Gate D review accepted the N6 measurement and existing N5 aggregation and requested E1 (nonzero-distortion raw-event evidence on the public runner) and E2 (LM termination evidence and classification). Independently observed GTSAM 4.2 binding classification defect fixed and focused real COLMAP distortion evidence added; neither took public input. | Claude Code review of `a613945`; focused calibration manifest `2b6f2219...`; D-015 | Claude Code findings; focused re-review pending |
 
