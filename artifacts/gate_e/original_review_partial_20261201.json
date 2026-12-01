@@ -1,0 +1,172 @@
+{
+  "code_identity": {
+    "git_dirty": false,
+    "git_revision": "1a5c0a27a08dbe969a119ce772c6011c3ec0851e",
+    "source_tree_sha256": "51d585b570090e405ee8e556c6f131510fc6aeaa67adbac139d29e2df70fa6fa"
+  },
+  "dataset_attribution": {
+    "concept_doi": "10.5281/zenodo.10884693",
+    "creators": [
+      "Ethan Elms",
+      "Yasir Latif",
+      "Tae Ha Park",
+      "Tat-Jun Chin"
+    ],
+    "dataset": "TOPSPIN",
+    "input_transformation": "lossless events.csv-to-events.npz conversion",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "record_url": "https://zenodo.org/records/10884694",
+    "version_doi": "10.5281/zenodo.10884694"
+  },
+  "failure_counts": {
+    "colmap_execution_failure": 2
+  },
+  "figure_scope": {
+    "fig10": "exploratory matched residuals on the same pixels; not external accuracy",
+    "track_age": "exploratory last minus first associated corner; not continuous visibility"
+  },
+  "image_id": "sha256:8fcbd26cbc22ae4b75f4f596fa7b60114f0a77d924966e8d83baf38af34519c8",
+  "ledger": {
+    "sha256": "b23f1cc197e82c508bd5dfab14ea816fed1f6ad61a9fd5fd1a29d2d5d4c39390",
+    "size_bytes": 6735
+  },
+  "metric_scene_counts": {
+    "fig10_style_matched_reprojection": 0,
+    "track_age": 2
+  },
+  "partial": true,
+  "scene_denominator": 3,
+  "scene_order": [
+    "camera-diagonal-slow",
+    "hubble-perpendicular-med",
+    "tdrs-sideon-fast"
+  ],
+  "scenes": {
+    "camera-diagonal-slow": {
+      "cgroup_memory_peak_bytes": 1766494208,
+      "container_cleanup_confirmed": true,
+      "elapsed_s": 4516.038590583994,
+      "fig10_style_matched_reprojection": {
+        "reason": "no_verified_successful_reconstruction",
+        "status": "unavailable",
+        "value": null
+      },
+      "first_failure": {
+        "code": "colmap_execution_failure",
+        "detail_code": "RuntimeError",
+        "stage": "colmap"
+      },
+      "signed_frequency_hz": null,
+      "status": "failed",
+      "track_age": {
+        "artifact": {
+          "sha256": "58ed32e6fe557a965597cc3177f8ede239cbcfe4930eec97fbed6f2b13b9054d",
+          "size_bytes": 30478
+        },
+        "mean_s": 0.1206316132478633,
+        "quantiles_s": {
+          "p0": 0.007748999999999796,
+          "p100": 5.162017000000003,
+          "p25": 0.059589749999999865,
+          "p50": 0.08806800000000112,
+          "p75": 0.13370949999999993,
+          "p90": 0.22028640000000016,
+          "p95": 0.282939
+        },
+        "status": "available",
+        "track_count": 1872,
+        "unit": "seconds"
+      }
+    },
+    "hubble-perpendicular-med": {
+      "cgroup_memory_peak_bytes": 1351041024,
+      "container_cleanup_confirmed": true,
+      "elapsed_s": 3395.985065943998,
+      "fig10_style_matched_reprojection": {
+        "reason": "no_verified_successful_reconstruction",
+        "status": "unavailable",
+        "value": null
+      },
+      "first_failure": {
+        "code": "colmap_execution_failure",
+        "detail_code": "RuntimeError",
+        "stage": "colmap"
+      },
+      "signed_frequency_hz": null,
+      "status": "failed",
+      "track_age": {
+        "artifact": {
+          "sha256": "8f6e8e4b20f256f7a676510cf726e25ebb8ee8860cab3720ebe7a85e4c033278",
+          "size_bytes": 10878
+        },
+        "mean_s": 0.3118845425038639,
+        "quantiles_s": {
+          "p0": 0.010180000000000291,
+          "p100": 59.976782,
+          "p25": 0.07234999999999854,
+          "p50": 0.13028199999999923,
+          "p75": 0.2172880000000018,
+          "p90": 0.4475728000000002,
+          "p95": 0.746446299999997
+        },
+        "status": "available",
+        "track_count": 647,
+        "unit": "seconds"
+      }
+    },
+    "tdrs-sideon-fast": {
+      "cgroup_memory_peak_bytes": null,
+      "container_cleanup_confirmed": null,
+      "elapsed_s": null,
+      "fig10_style_matched_reprojection": {
+        "reason": "scene_not_terminal",
+        "status": "unavailable",
+        "value": null
+      },
+      "first_failure": null,
+      "signed_frequency_hz": null,
+      "status": "running",
+      "track_age": {
+        "reason": "scene_not_terminal",
+        "status": "unavailable",
+        "value": null
+      }
+    }
+  },
+  "schema": "esfo-topspin-review-report-v1",
+  "scope": "review",
+  "status_counts": {
+    "completed": 0,
+    "failed": 2,
+    "pending": 0,
+    "running": 1
+  },
+  "summary": {
+    "sha256": "f35dd421d11306e654be06d501a1f496d8d5075f9034b657300b25c9389b7ed1",
+    "size_bytes": 6971
+  },
+  "terminal": false,
+  "unavailable_metrics": {
+    "cad_icp_error_mm": {
+      "reason": "no_authenticated_reference",
+      "status": "unavailable",
+      "value": null
+    },
+    "exact_plot_only_paper_statistics": {
+      "reason": "no_authenticated_reference",
+      "status": "unavailable",
+      "value": null
+    },
+    "frequency_error": {
+      "reason": "no_authenticated_reference",
+      "status": "unavailable",
+      "value": null
+    },
+    "rotation_axis_error": {
+      "reason": "no_authenticated_reference",
+      "status": "unavailable",
+      "value": null
+    }
+  }
+}

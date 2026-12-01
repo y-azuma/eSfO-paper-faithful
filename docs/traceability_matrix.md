@@ -1,7 +1,9 @@
 # Paper-to-code traceability matrix
 
-Status: **Gates A--C mutually approved; Gate D initial review accepted N6
-and requested two focused follow-ups (E1 and E2) before public execution**.
+Status: **Gates A--D mutually approved for the original reference.** Gate E
+authorized the fixed three-scene diagnostic only; see the
+[interim audit](topspin_original_review_status.md). Synthetic approval of
+the equivalent accelerated implementation is not approval of a public run.
 
 | Paper item | Required behavior | Evidence class | Frozen primary interpretation | Validation |
 |---|---|---|---|---|
@@ -20,7 +22,7 @@ and requested two focused follow-ups (E1 and E2) before public execution**.
 | Sec. 4.3 Eq. (4), Sec. 5.1 Eq. (5), Sec. 5.2 and Fig. 4 | Orbit-factor observation membership | Ambiguous | For every source track with a unique COLMAP point initialization, factor every original fixed-undistorted Eq. (4) observation, including observations in unregistered windows and observations absent from the selected COLMAP point track. Do not fabricate empty track/window observations; exclude non-bijective and uninitialized tracks; do not prune by residual or result | Factor-count fixture spanning registered/unregistered windows, selected-model present/absent observations, empty pairs, and split/merged/uninitialized tracks |
 | Sec. 5.1 to Sec. 5.2 | Initialize `R0` | Ambiguous; not stated in paper | Compute per-view residual rotations between COLMAP orientation and the orbit-frame composition, then freeze their chordal mean as `R0`; exact algebra is specified in [`geometry_conventions.md`](geometry_conventions.md) | Known-rotation mean, constant-offset absorption, and sign-equivalent fixtures |
 | Sec. 5.1 to Sec. 5.2 | Choose orbit phase origin | Ambiguous; not stated in paper | Let `k*` be the earliest registered view in the largest model; freeze `t_ref=t_{k*}` seconds, use `theta_k=2*pi*f*(t_k-t_ref)`, do not optimize `t_ref`, and define `u` from the same `C_{k*}`. The literal window-1/zero-origin reading is recorded but excluded from the reference path | Initial orbit passes `C_{k*}`; a common absolute-time shift leaves centres, poses, and projections unchanged |
-| Sec. 7.2, Tables 3-4 | Front-end benchmark on Event Camera Dataset | Ambiguous protocol | Separate benchmark; do not claim reproduction until cited protocol and assets are audited | Dataset/protocol provenance gate |
+| Sec. 7.2, Tables 3-4 | Front-end benchmark on Event Camera Dataset | Ambiguous protocol | Separate benchmark; source audit identifies data families and protocol gaps; do not claim numeric reproduction or reuse TOPSPIN track ages as its results | [Source-only protocol audit](front_end_benchmark_audit.md) |
 | Sec. 7.3, Fig. 8a | Frequency by categorical speed | Unavailable authoritative accuracy / Exploratory consistency | Report same-speed consistency and figure-proxy separately; never call either ground-truth accuracy and refuse MAE/RMSE without authenticated numeric labels | Fail closed without authenticated numeric GT |
 | Sec. 7.3, Fig. 8b | Feature-track lifetime | Exploratory | Reproduce track-age diagnostics with the frozen front end and identify them as public-data exploratory evidence, not authoritative hidden-supplement values | Per-scene denominators and aggregation manifest |
 | Sec. 7.3, Fig. 9 | CAD registration RMSE | Unavailable | Do not compute paper-comparison RMSE without the authors' CAD, scale, manual alignment, and ICP provenance | Fail closed without authenticated CAD |
