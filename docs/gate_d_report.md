@@ -108,6 +108,32 @@ is:
 - binary SHA-256:
   `94e23e91028950818ff9fe7fa5b3dbead7bd2e0ba3d3ef165eb533e47e9f846b`.
 
+## Focused calibration and failure-classification follow-up
+
+The canonical raw-event fixture intentionally uses zero lens distortion. A
+separate synthetic run on clean commit `11787abd350fda7cdf99ac96ce2d6ac7b1c492a2`
+tests the missing nonzero-distortion composition. The script
+[`run_gate_d_distortion.py`](../scripts/run_gate_d_distortion.py) writes and
+parses a synthetic `calib.txt`, applies frozen OpenCV inverse distortion to
+the distorted Eq. (4)-style observations, and verifies the corrected views
+with the same real COLMAP 3.9.1 binary, fixed PINHOLE camera, and raw importer.
+It reuses the Gate B synthetic geometry, not a public scene, and does not
+replace or modify either canonical fixture.
+
+- Maximum difference from the known undistorted pixel: `4.51e-11 px`
+  (existing synthetic tolerance: `1e-6 px`).
+- 91 raw image pairs / 13,550 raw rows; 66 geometrically verified pairs.
+- 12 registered images, 200 reconstructed points, and 200 bijective tracks;
+  COLMAP internal reprojection RMSE `1.61e-5 px`.
+- Focused raw manifest SHA-256:
+  `2b6f2219bb6ea32baa0720b7601c664a13176917fef3eaaf29823b65b929e45c`.
+
+The same follow-up catches the GTSAM 4.2 Python wheel's specific
+`RuntimeError` translation of `IndeterminantLinearSystemException` at the
+optimization boundary. A regression test triggers the native exception in
+a separate underconstrained graph. The reference optimizer, parameters,
+observations, and one-attempt policy are unchanged.
+
 ## Candidate conclusion
 
 Codex finds the pre-registered Gate D contracts satisfied and proposes closing
