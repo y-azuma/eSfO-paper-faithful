@@ -78,7 +78,8 @@ do not establish performance for the remaining 69 scenes or refute the paper.
 
 The comparison has no observed difference that warrants another identical
 attempt. The one authorized rerun is complete; full 72 execution was not
-authorized and is not automatically triggered by this report. If publication-
+authorized and is not automatically triggered by this report. It requires a
+separate user decision and independent review. If publication-
 level TOPSPIN comparison is needed, seek the authors' unpublished input,
 track, and COLMAP settings. A changed interpretation or threshold would
 require a separate preregistered experiment and must not replace these results.
@@ -96,3 +97,8 @@ diagnostic prefix when both the reviewed failure code and detail agree.
 | [Read-only reparse comparator](../artifacts/gate_e/replay_v2_source/compare_review_v2_reviewed_parser.py) | `fd8f21f308e2888efe95037b51d1ebd9ee88baf4a56723a3c9ff165fe74fe2b0` |
 | [Monitor](../artifacts/gate_e/replay_v2_source/run_review_v2_monitored.sh) | `bcb7b02c642d96505ccf2e82109920e4f022ff83d85774ce3768cf4a9e377a6c` |
 | [Preflight driver](../artifacts/gate_e/replay_v2_source/preflight_then_run_v2_r2.sh) | `84ea926f5bb46967d04beff07b4d150876f99b70d3b7f26fe49135bf7f286604` |
+
+Claude Code's final review of `7fcd9c1` accepted the preserved source and
+both comparison records, the same-image preflight chronology, and the
+limited scope of equivalence. No blocking finding remains; this acceptance
+applies to the completed diagnostic record and does not authorize new runs.
