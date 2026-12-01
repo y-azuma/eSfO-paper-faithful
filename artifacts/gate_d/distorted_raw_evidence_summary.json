@@ -1,0 +1,73 @@
+{
+  "schema": "esfo-gate-d-distorted-evidence-summary-v1",
+  "scope": "separate_synthetic_raw_event_run_on_the_public_worker",
+  "public_event_data_used": false,
+  "git_revision": "48ca7511abbfc37357a424f989509c34a3b82091",
+  "source_tree_sha256": "d88d66b9c4cd78ac59d11be385cb679a9ee24fd6f0abf04b8481c2ff9bfa0924",
+  "image_id": "sha256:dce7e8255a390d12f737ab29eaab08b433226f4d0b3b66413cb1f2d9a8cd9803",
+  "colmap_version": "3.9.1",
+  "colmap_binary_sha256": "94e23e91028950818ff9fe7fa5b3dbead7bd2e0ba3d3ef165eb533e47e9f846b",
+  "raw_artifact_sha256": {
+    "distorted_fixture_evidence": "202d723c14ed177c1d397fcd2c763d82534f06bc4827a93c0d59c77bb632dc2f",
+    "scene_result": "78b4e26976a5b4ed5bbaa36846b297930c498ff73b4c8c9366a5c1bf1530b93c",
+    "container_result": "372d13d2150e437cbcc85f3ee3887e8847040be9179c66a7addb5ea78ef76571"
+  },
+  "fixture": {
+    "radial_k1": 0.006,
+    "event_count": 414721,
+    "integer_event_sha256": "add663b63195dc7004094b1448d17e370466f4b517d1e272a70ace1a9e094d97",
+    "event_csv_sha256": "acb3eb5407af058b933d25b729970a83b5a6992b15dfea90510daf2c4ec86aae",
+    "semantic_sha256": "6f6ed424b40eeb0894fe0ba6f2a38d27038941aca1966c1528627a28fc2e827b",
+    "archive_provenance": "not_applicable_synthetic_adapter_only"
+  },
+  "completed_stages": [
+    "input", "frontend", "colmap_execute", "colmap_validate",
+    "frequency", "geometry", "optimization", "scene_report"
+  ],
+  "first_failure": null,
+  "frontend": {
+    "corner_count": 312204,
+    "density_kept_corner_count": 168960,
+    "cluster_count": 15348,
+    "track_count": 120,
+    "observation_count": 14133,
+    "lattice_centers_corrected_by_at_least_0_05_px": 9803,
+    "maximum_observed_undistortion_shift_px": 0.5910114357613124
+  },
+  "colmap": {
+    "logical_window_count": 126,
+    "registered_window_count": 126,
+    "all_pairs_image_pair_count": 7875,
+    "raw_correspondence_row_count": 867472,
+    "verified_inlier_row_count": 848346,
+    "mapped_track_count": 106
+  },
+  "optimization": {
+    "fft_frequency_hz": 0.2631578947368421,
+    "signed_frequency_hz": 0.26041910627242965,
+    "factor_count": 12524,
+    "final_nonpositive_depth_count": 0,
+    "internal_reprojection_rmse_before_px": 13.342030448052123,
+    "internal_reprojection_rmse_after_px": 0.41535184586919927,
+    "matched_observation_count": 12523,
+    "matched_colmap_rmse_px": 0.40581612405249345,
+    "matched_orbit_rmse_px": 0.41103710590019593,
+    "termination": {
+      "iterations": 3,
+      "max_iterations": 100,
+      "max_iterations_reached": false,
+      "final_lambda": 1.0000000000000002e-8,
+      "lambda_upper_bound": 100000.0,
+      "lambda_upper_bound_reached": false,
+      "initial_error": 1114697.220297412,
+      "final_error": 1080.302430038844,
+      "reason": "returned_below_limits"
+    }
+  },
+  "guard": {
+    "outcome": "worker_exited_zero",
+    "container_removed": true,
+    "elapsed_s": 664.6171460460027,
+    "cgroup_memory_peak_bytes": 591081472
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "d009_graph_replay_observation_and_binding_coordinates_identical_to_views": 12524,
+  "d009_nonmatched_optimization_observations_not_persisted": 1,
+  "durable_matched_optimization_observations_identical_to_views": 12523,
+  "lattice_classification": {
+    "both": 0,
+    "coordinate_atol_px": 1e-10,
+    "corrected_only": 13185,
+    "material_corrected": 9803,
+    "material_raw": 0,
+    "material_raw_only": 0,
+    "material_shift_threshold_px": 0.05,
+    "max_matched_correction_px": 0.5910114357613124,
+    "neither": 948,
+    "raw_only": 0,
+    "total": 14133
+  },
+  "lm_or_colmap_reexecuted": false,
+  "public_data_used": false,
+  "schema": "esfo-e1-posthoc-coordinate-audit-v1",
+  "sqlite_float32_byte_identical_keypoints": 14133,
+  "status": "passed",
+  "views": 126,
+  "worker_output_sha256": {
+    "cameras_txt": "0157e8e5f41962277a4f749796f772225ce47bf397785c744eb4a8227ddf337c",
+    "database": "7104c25b6e79637011f7b342f9dd228f981d658963c5dcf44261ebd1e25d9024",
+    "execution": "dbcedf62d5261baf6e11b9ddf5cd8cca31515b7821e378c0c95b3abece6babd3",
+    "images_txt": "830158b240895a2acabe175eabcfadddaf37d8e2f231cb7e65bffb71ee76d45c",
+    "matched_reprojection": "94361f05864db514db403154d1eb74b9238ca7f1f2fbd07de12a16c7ea55956f",
+    "points3D_txt": "29aaf1e3782ef78d9a5ec971e8a8d50327672a7b6949ca1f81c12020ffe2f625",
+    "views": "6f79dc82c4b4fd0bf58177256c059d30402abb51eaf25b35b687fbe726fe6a78"
+  }
+}

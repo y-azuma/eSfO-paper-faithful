@@ -2,9 +2,9 @@
 
 Status: **independent review completed; changes requested before Gate E**.
 The reviewer accepted N6, the stage/resume design, and the existing N5
-diagnostic aggregation. E1 (distorted raw-event end-to-end evidence using
-the public runner) and E2 (LM termination reporting) remain outstanding
-until focused re-review.
+diagnostic aggregation. The focused review approved E2 (LM termination
+reporting). E1 (distorted raw-event end-to-end evidence using the public
+worker) completed on the evidence host; final review is pending.
 
 This report covers only deterministic synthetic evidence. No TOPSPIN scene or
 other public-data result was executed, inspected, or used to choose a method,
@@ -153,13 +153,50 @@ optimization boundary. A regression test triggers the native exception in
 a separate underconstrained graph. The reference optimizer, parameters,
 observations, and one-attempt policy are unchanged.
 
+## E1 raw distorted synthetic scene on the guarded worker
+
+The separate D-016 fixture ran at clean `48ca751` on the RTX 4070 PC, using
+only the CPU. All eight stages passed on 414,721 raw events; the supervisor
+reported 664.62 s elapsed, 591,081,472 bytes peak cgroup memory including
+accounted page cache, and successful removal of the owned container. The
+[portable evidence summary](../artifacts/gate_d/distorted_raw_evidence_summary.json)
+records immutable source, image and raw-artifact hashes. Raw artifacts are
+retained separately. The fixture uses the production worker/loaders and a
+fixture-only CSV adapter, not the official archive identity path.
+
+- The front end produced 14,133 observations in 126 views. A post-run
+  comparison with the generator lattice found 9,803 materially corrected
+  centres (shift at least 0.05 px); maximum detected shift was 0.5910 px.
+- Actual pinned COLMAP registered all 126 views and verified 848,346 inlier
+  rows out of 867,472 raw correspondence rows. The orbit had 12,524 factors
+  and zero final non-positive depths.
+- Default LM returned after 3 iterations below both bounds. Internal
+  orbit RMSE fell from 13.3420 to 0.4154 px on the same factors. On the
+  separate 12,523-observation matched COLMAP subset, COLMAP and fitted
+  orbit RMSE were 0.4058 and 0.4110 px, respectively. Neither comparison
+  measures public-data accuracy or establishes the paper's performance.
+
+The [read-only E1-a audit](../scripts/audit_topspin_distorted_fixture.py)
+rechecked the original immutable worker outputs without running COLMAP or
+LM again. Its [path-free output](../artifacts/gate_d/distorted_coordinate_audit.json)
+binds the checked artifacts to their stage hashes. It classified all 14,133
+keypoints: 13,185 corrected-lattice-only, 0 raw-only, 0 both, 948 neither
+(not attributable to this lattice oracle). Zero matched raw lattice points
+with shift at least 0.05 px. All 14,133 SQLite rows matched the float32
+serialization of corrected views. All 12,523 persisted matched optimization
+measurements agreed exactly with the views. Reconstruction of the graph
+bindings without another LM call matched all 12,524 factors, including one
+without a separately persisted optimization observation. The latter is
+graph-replay evidence, not a directly archived measurement of that factor.
+
 ## Review disposition
 
 Claude Code independently checked the review branch at `a613945`, confirmed
 218 unit tests and the earlier source/implementation checks, and accepted
 the synthetic N6 measurements as supplied without claiming to have
-recomputed the raw manifests. The focused review must resolve E1 and E2
-before Gate E. The reviewer also verified that an otherwise valid COLMAP
+recomputed the raw manifests. The focused review of `48ca751` approved E2
+and requested the E1-a post-run negative control above before approving
+Gate D. The reviewer also verified that an otherwise valid COLMAP
 execution without a model (e.g. too few verified tracks for initialization)
 must be reported as a method failure, not a validator failure.
 Regardless of approval, synthetic success does not establish public-data

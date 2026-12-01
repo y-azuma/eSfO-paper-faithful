@@ -492,8 +492,21 @@ The frozen CSV SHA-256 is
 Verify the synthetic CSV, calibration, and decoded arrays, then run all
 eight ordinary TOPSPIN worker stages in the same pinned, bounded image.
 The generator's projected centres are available only for a post-run check
-that the durable observations were actually corrected. No TOPSPIN input,
-settings change, or accuracy target is used to choose this fixture.
+that the durable observations were actually corrected. This is a mild
+coefficient for end-to-end routing evidence, not a simulation of TOPSPIN's
+calibration or accuracy. A fixture-only CSV adapter supplies the verified
+rows; the official archive inspection is tested separately and is outside
+this synthetic run. No public scene, settings change, or accuracy target
+is used to choose the fixture.
+
+The reviewer separately reported a maximum of 0.136 px and P99 of 0.122 px
+in a coordinate-only OpenCV `P=K` round-trip check on a 16,590-point grid
+with the published TOPSPIN calibration. No event stream was used in that
+check. Our regression uses generic intrinsics and similarly strong radial
+coefficients (`k1=-0.383`, `k2=0.182`): 19,481 points, 0.0320 px maximum
+and 0.0317 px P99. These are separate tests of the existing default inverse
+distortion, not a claim that the generic grid reproduces the published
+calibration or that the solver settings should change.
 
 ## Change log
 
@@ -517,4 +530,5 @@ settings change, or accuracy target is used to choose this fixture.
 | 2026-11-24 | D-014 froze the clean-commit Linux N6 benchmark at 168,960 HDBSCAN events, 32 generated clusters, 128 views, 512 complete tracks, and 10 ms `/proc` sampling. It separates auxiliary raw-SQLite preparation from actual pinned `matches_importer` geometric verification and excludes mapper runtime. Cross-platform semantic fixture identities use 1e-9 quantization for hashing only; method inputs remain unquantized. | Deterministic synthetic scale design, Mac/Linux identity comparison, and noncanonical tiny/medium feasibility probes; no public data | Codex implementation/audit; Gate D final review pending |
 | 2026-12-01 | The clean `7688b51` canonical sidecar integration completed all eight stages, lossless N5 aggregation, partial/full exact resume, and first-failure stop proofs. The separately pre-registered Linux N6 run completed all three measurement scopes. A path-free exporter rejects contract or identity drift and records the raw manifest hashes. No TOPSPIN or other public scene was executed. Codex proposes closing N5/N6; Gate D remains blocked on independent review. | Integrated manifest `02b0210b...`; N6 manifest `8a9938d5...`; [`gate_d_report.md`](gate_d_report.md); portable summary `bb1cabad...` | Codex candidate; Claude Code review pending |
 | 2026-12-01 | Initial Gate D review accepted the N6 measurement and existing N5 aggregation and requested E1 (nonzero-distortion raw-event evidence on the public runner) and E2 (LM termination evidence and classification). Independently observed GTSAM 4.2 binding classification defect fixed and focused real COLMAP distortion evidence added; neither took public input. | Claude Code review of `a613945`; focused calibration manifest `2b6f2219...`; D-015 | Claude Code findings; focused re-review pending |
+| 2026-12-01 | Focused review approved E2 at `48ca751`. The distorted synthetic worker completed all eight stages; a post-run negative control found no raw-lattice match at material shift, and the original COLMAP and stored optimization outputs matched the corrected view coordinates. No public scene was run. | [E1 run](../artifacts/gate_d/distorted_raw_evidence_summary.json), [coordinate audit](../artifacts/gate_d/distorted_coordinate_audit.json), D-015 and D-016 | E2 approved; final E1 and Gate D review pending |
 

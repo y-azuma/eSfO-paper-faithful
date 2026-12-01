@@ -150,6 +150,30 @@ def test_undistortion_uses_original_k_as_p_without_coordinate_postprocessing() -
     assert captured.value.code == "opencv_version_mismatch"
 
 
+def test_default_opencv_undistortion_round_trip_with_stronger_radial_distortion() -> None:
+    # Match the magnitude of TOPSPIN's published radial coefficients, but use
+    # synthetic intrinsics and no tangential distortion or public scene data.
+    cv2 = pytest.importorskip("cv2")
+    calibration = Calibration(480.0, 490.0, 320.0, 240.0, -0.383, 0.182, 0.0, 0.0, 0.0)
+    xx, yy = np.meshgrid(np.linspace(0.0, 639.0, 161), np.linspace(0.0, 479.0, 121))
+    raw = np.column_stack((xx.ravel(), yy.ravel()))
+    corrected = undistort_points(raw, calibration, cv2_module=cv2)
+
+    # Reapply Brown-Conrady radial distortion independently of OpenCV.
+    center = np.asarray([calibration.cx, calibration.cy])
+    focal = np.asarray([calibration.fx, calibration.fy])
+    normalized = (corrected - center) / focal
+    r2 = np.sum(normalized**2, axis=1)
+    radial = 1.0 + calibration.k1 * r2 + calibration.k2 * r2**2
+    round_trip = normalized * radial[:, None] * focal + center
+    errors_px = np.linalg.norm(round_trip - raw, axis=1)
+
+    assert np.max(np.linalg.norm(corrected - raw, axis=1)) > 50.0
+    # Default iterative inversion is approximate. A tolerance is intentional;
+    # do not introduce a different solver or stricter termination criteria.
+    assert np.max(errors_px) < 0.05
+
+
 def test_logical_views_include_empty_windows_and_sort_features_by_track() -> None:
     views = _views()
 
