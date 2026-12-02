@@ -14,6 +14,9 @@ COLMAP but did not reconstruct. These are limited diagnostics, not a
 reproduction of the paper's numerical TOPSPIN results. The full dataset
 was not run. The Fig. 11 axis renderer operates only on accepted saved
 reconstructions; the included example is synthetic.
+In a separately approved [time-scale diagnostic on the same Fig. 7 recording](docs/fig7_metric_scale_result_ja.md),
+seconds, milliseconds and microseconds changed track support markedly;
+none yielded a geometrically verified pair or orbit. Reference defaults remain unchanged.
 
 ### Review history
 

@@ -1,0 +1,376 @@
+{
+  "conditions": {
+    "ms": {
+      "backend": {
+        "accepted_orbit": false,
+        "complete_pair_stats": {
+          "raw": {
+            "max_rows_per_pair": 12,
+            "pairs_ge15": 0,
+            "pairs_ge25": 0,
+            "positive_pairs": 137817,
+            "recorded_pairs": 137817,
+            "total_rows": 226275
+          },
+          "raw_pairs_missing_geometry_record": 0,
+          "unexpected_geometry_pairs": 0,
+          "verified": {
+            "max_rows_per_pair": 0,
+            "pairs_ge15": 0,
+            "pairs_ge25": 0,
+            "positive_pairs": 0,
+            "recorded_pairs": 137817,
+            "total_rows": 0
+          }
+        },
+        "expected_raw_correspondence_rows_from_track_membership": 226275,
+        "first_failure": {
+          "code": "colmap_method_failure",
+          "detail_code": "no_verified_pairs",
+          "message": "no_verified_pairs: COLMAP mapper exited with 1; see 03_mapper.stderr.txt; imported pairs all had zero geometrically verified inliers",
+          "stage": "colmap"
+        },
+        "frontend_support_limit": null,
+        "pair_stats_limitation": null,
+        "partial_pair_stats": null,
+        "registered_model": {
+          "reason": "stage_not_completed",
+          "status": "unavailable",
+          "value": null
+        },
+        "stages": [
+          {
+            "stage": "input",
+            "status": "completed"
+          },
+          {
+            "stage": "frontend",
+            "status": "completed"
+          },
+          {
+            "stage": "colmap_execute",
+            "status": "failed"
+          }
+        ],
+        "status": "failed"
+      },
+      "container_removed": true,
+      "elapsed_s": 42.393203120002,
+      "exit_code": 0,
+      "frontend": {
+        "after_track_merge_observations": {
+          "max": 13,
+          "median": 6.0,
+          "p95": 10.0,
+          "total": 12910,
+          "windows_ge_15": 0,
+          "windows_ge_25": 0
+        },
+        "archived_ms_arrays_exact": true,
+        "before_track_merge_hdbscan_clusters": {
+          "max": 14,
+          "median": 7.0,
+          "p95": 10.0,
+          "total": 13249,
+          "windows_ge_15": 0,
+          "windows_ge_25": 0
+        },
+        "cluster_count": 1792,
+        "corner_count": 1079393,
+        "corner_mask_sha256": "39492d7008d8e8d546dcb01cc14a84c3387fe6ca75f5db603c510c2e55d99419",
+        "density_kept_corner_count": 440151,
+        "duration_us": 59991863,
+        "event_count": 20674726,
+        "events_in_eq4_observations": 398172,
+        "expected_positive_raw_pairs": 137817,
+        "expected_raw_correspondence_rows": 226275,
+        "hdbscan_noise_count": 41737,
+        "hdbscan_non_noise_corner_count": 398414,
+        "input_identity_sha256": "bd0c8d4bd90a493c1306287fcc4d038908cda99573ea6ef5cb975d0191a10a43",
+        "logical_window_count": 1998,
+        "max_reduction": 3,
+        "observation_count": 12910,
+        "track_count": 1291,
+        "window_width_ms": 30.0,
+        "windows_reduced": 307
+      },
+      "last_completed_backend_stage_checkpoint": "frontend",
+      "last_recorded_backend_active_stage": "colmap",
+      "oom": false,
+      "resource_or_execution_issue": null,
+      "sha256": {
+        "active_stage": "04dab1f7c7966de5d83b700bcdd4c1ff57351af0f0d218adefc1fe1c55564341",
+        "attempt": "4408282231af5e6ea85ce063bff47e50d3f4d2338b7418e892fde0131e94fdde",
+        "backend_summary": "ebad67a55357b726f40be0ee3b45c9bc2fce50d1ae4d2cd0c5c94d37020e64b1",
+        "checkpoint_01_input": "a14d411a8abe0a481dbd217461e123f8f4d5fe4de650d54fb6b9b788f8bc01e6",
+        "checkpoint_02_frontend": "f8616f5873197169802e6b60b98c7e41b3191ffb8b3270a7672faa758867a6c1",
+        "checkpoint_03_colmap_execute": "e481b460260bda7f1454b2188077bb72d0f1eb2189412037a7c563a222bd30d7",
+        "frontend_summary": "99d44474f22d750f5118b8627e268d6dc4115769295f1c28f50105d94c16e774",
+        "raw_eq4_observations": "d7cc7139d09895636d3b195611497294ca2ad91a72536dac290e902a556623bb",
+        "resource": "30f83641dbe152240750d4a7d046cc1885b4e853ee990843f214e8419a8401c4",
+        "scene_result": "7b1db4352aed68f8abd1e20dca3ee0f18f0077f20068d0a6e0edcee2fa07fc19",
+        "track_ages": "44ac8b880a82bc76975d4032c690d0787547c8bddc9b3d5243cff7edce7d41e9",
+        "views": "9640eaf10986422047602f5bc896a9aa73d00477ba371d4b83b89b3de889c2cb",
+        "window_support": "088a22e9c29a96c71b06ce2505dcb37bcd9b11e00ac1c2bee5edbcc067eb4c9d"
+      },
+      "status": "method_terminal"
+    },
+    "s": {
+      "backend": {
+        "accepted_orbit": false,
+        "complete_pair_stats": {
+          "raw": {
+            "max_rows_per_pair": 6,
+            "pairs_ge15": 0,
+            "pairs_ge25": 0,
+            "positive_pairs": 1995003,
+            "recorded_pairs": 1995003,
+            "total_rows": 5561278
+          },
+          "raw_pairs_missing_geometry_record": 0,
+          "unexpected_geometry_pairs": 0,
+          "verified": {
+            "max_rows_per_pair": 0,
+            "pairs_ge15": 0,
+            "pairs_ge25": 0,
+            "positive_pairs": 0,
+            "recorded_pairs": 1995003,
+            "total_rows": 0
+          }
+        },
+        "expected_raw_correspondence_rows_from_track_membership": 5561278,
+        "first_failure": {
+          "code": "colmap_method_failure",
+          "detail_code": "no_verified_pairs",
+          "message": "no_verified_pairs: COLMAP mapper exited with 1; see 03_mapper.stderr.txt; imported pairs all had zero geometrically verified inliers",
+          "stage": "colmap"
+        },
+        "frontend_support_limit": null,
+        "pair_stats_limitation": null,
+        "partial_pair_stats": null,
+        "registered_model": {
+          "reason": "stage_not_completed",
+          "status": "unavailable",
+          "value": null
+        },
+        "stages": [
+          {
+            "stage": "input",
+            "status": "completed"
+          },
+          {
+            "stage": "frontend",
+            "status": "completed"
+          },
+          {
+            "stage": "colmap_execute",
+            "status": "failed"
+          }
+        ],
+        "status": "failed"
+      },
+      "container_removed": true,
+      "elapsed_s": 149.09699282899965,
+      "exit_code": 0,
+      "frontend": {
+        "after_track_merge_observations": {
+          "max": 7,
+          "median": 3.0,
+          "p95": 4.0,
+          "total": 6160,
+          "windows_ge_15": 0,
+          "windows_ge_25": 0
+        },
+        "archived_ms_arrays_exact": null,
+        "before_track_merge_hdbscan_clusters": {
+          "max": 7,
+          "median": 3.0,
+          "p95": 4.0,
+          "total": 6160,
+          "windows_ge_15": 0,
+          "windows_ge_25": 0
+        },
+        "cluster_count": 14,
+        "corner_count": 1079393,
+        "corner_mask_sha256": "39492d7008d8e8d546dcb01cc14a84c3387fe6ca75f5db603c510c2e55d99419",
+        "density_kept_corner_count": 459671,
+        "duration_us": 59991863,
+        "event_count": 20674726,
+        "events_in_eq4_observations": 458494,
+        "expected_positive_raw_pairs": 1995003,
+        "expected_raw_correspondence_rows": 5561278,
+        "hdbscan_noise_count": 1104,
+        "hdbscan_non_noise_corner_count": 458567,
+        "input_identity_sha256": "bd0c8d4bd90a493c1306287fcc4d038908cda99573ea6ef5cb975d0191a10a43",
+        "logical_window_count": 1998,
+        "max_reduction": 0,
+        "observation_count": 6160,
+        "track_count": 8,
+        "window_width_ms": 30.0,
+        "windows_reduced": 0
+      },
+      "last_completed_backend_stage_checkpoint": "frontend",
+      "last_recorded_backend_active_stage": "colmap",
+      "oom": false,
+      "resource_or_execution_issue": null,
+      "sha256": {
+        "active_stage": "04dab1f7c7966de5d83b700bcdd4c1ff57351af0f0d218adefc1fe1c55564341",
+        "attempt": "54bc8b05f30cdd2d9c20bd0d6cc328a46a41fa4da9d86698d48f6f22b9df069b",
+        "backend_summary": "48d18d61587715b6ad0b9ebef520b07762bcc4413cbcfcf70d64b4d3bda21d94",
+        "checkpoint_01_input": "d371f86f00cc0b6c78b4ddbd9853cceb8c682a130035eea2a87adc8a5b30b08a",
+        "checkpoint_02_frontend": "e502f4915bab9a3f695b82dc92b069c25a630d3ceeec777867974f51579cdd43",
+        "checkpoint_03_colmap_execute": "3a40608b9ed9a86d87a99d4196881006a544707987e0563a7717bea65176cd72",
+        "frontend_summary": "9e11db521cfb79fa39634bf898fecdda543b8b8ece15b2899f07b0d816282953",
+        "raw_eq4_observations": "e70d434efddeb6bcf3a544888a918696289e4b6fe77a0a4fd4b829a110f11966",
+        "resource": "1267b412d69ce8f57760d8131b82b592bc98e6732bddb0f6800f5dc4521442ae",
+        "scene_result": "bff7c298b186a598727d0a99d5c5869cc1935670fec40af9021d82eb6bd2cceb",
+        "track_ages": "05017411e58f49ae35c7a2b87f566a876c69a5b996edf4729c90b8fe56591af2",
+        "views": "92e2fdd1e2ece0ee31d4f60d75a4fcad6c2d731559c6b098110839d1a68318f5",
+        "window_support": "69111e94383e81e6b503b6a50bdff2969b4320d8ebc429f8e43670aa8f93f5ce"
+      },
+      "status": "method_terminal"
+    },
+    "us": {
+      "backend": {
+        "accepted_orbit": false,
+        "complete_pair_stats": {
+          "raw": {
+            "max_rows_per_pair": 1,
+            "pairs_ge15": 0,
+            "pairs_ge25": 0,
+            "positive_pairs": 4265,
+            "recorded_pairs": 4265,
+            "total_rows": 4265
+          },
+          "raw_pairs_missing_geometry_record": 0,
+          "unexpected_geometry_pairs": 0,
+          "verified": {
+            "max_rows_per_pair": 0,
+            "pairs_ge15": 0,
+            "pairs_ge25": 0,
+            "positive_pairs": 0,
+            "recorded_pairs": 4265,
+            "total_rows": 0
+          }
+        },
+        "expected_raw_correspondence_rows_from_track_membership": 4265,
+        "first_failure": {
+          "code": "colmap_method_failure",
+          "detail_code": "no_verified_pairs",
+          "message": "no_verified_pairs: COLMAP mapper exited with 1; see 03_mapper.stderr.txt; imported pairs all had zero geometrically verified inliers",
+          "stage": "colmap"
+        },
+        "frontend_support_limit": null,
+        "pair_stats_limitation": null,
+        "partial_pair_stats": null,
+        "registered_model": {
+          "reason": "stage_not_completed",
+          "status": "unavailable",
+          "value": null
+        },
+        "stages": [
+          {
+            "stage": "input",
+            "status": "completed"
+          },
+          {
+            "stage": "frontend",
+            "status": "completed"
+          },
+          {
+            "stage": "colmap_execute",
+            "status": "failed"
+          }
+        ],
+        "status": "failed"
+      },
+      "container_removed": true,
+      "elapsed_s": 26.3051008140028,
+      "exit_code": 0,
+      "frontend": {
+        "after_track_merge_observations": {
+          "max": 3,
+          "median": 1.0,
+          "p95": 2.0,
+          "total": 2471,
+          "windows_ge_15": 0,
+          "windows_ge_25": 0
+        },
+        "archived_ms_arrays_exact": null,
+        "before_track_merge_hdbscan_clusters": {
+          "max": 3,
+          "median": 1.0,
+          "p95": 2.0,
+          "total": 2471,
+          "windows_ge_15": 0,
+          "windows_ge_25": 0
+        },
+        "cluster_count": 1066,
+        "corner_count": 1079393,
+        "corner_mask_sha256": "39492d7008d8e8d546dcb01cc14a84c3387fe6ca75f5db603c510c2e55d99419",
+        "density_kept_corner_count": 45895,
+        "duration_us": 59991863,
+        "event_count": 20674726,
+        "events_in_eq4_observations": 37184,
+        "expected_positive_raw_pairs": 4265,
+        "expected_raw_correspondence_rows": 4265,
+        "hdbscan_noise_count": 8697,
+        "hdbscan_non_noise_corner_count": 37198,
+        "input_identity_sha256": "bd0c8d4bd90a493c1306287fcc4d038908cda99573ea6ef5cb975d0191a10a43",
+        "logical_window_count": 1998,
+        "max_reduction": 0,
+        "observation_count": 2471,
+        "track_count": 1066,
+        "window_width_ms": 30.0,
+        "windows_reduced": 0
+      },
+      "last_completed_backend_stage_checkpoint": "frontend",
+      "last_recorded_backend_active_stage": "colmap",
+      "oom": false,
+      "resource_or_execution_issue": null,
+      "sha256": {
+        "active_stage": "04dab1f7c7966de5d83b700bcdd4c1ff57351af0f0d218adefc1fe1c55564341",
+        "attempt": "b2b58ef8900a46073f77fbc083c93f124f9db19be2544849fbcfc4612ad8f19b",
+        "backend_summary": "933e86f856a4b353979a4a6d904b1e66effbbc97efd68ea8860d08d08326044c",
+        "checkpoint_01_input": "16732bd216c03626db95bd24e46280f239d10a86bfb75e62d7b6d40e1fea6b4c",
+        "checkpoint_02_frontend": "08a228e089ec7c22ec0b50c4f4c7605a2c90ea3cf41a780fa1a7d7fe61224f61",
+        "checkpoint_03_colmap_execute": "f45c384515dfd54c1782ce70326f335694d7ea3acb34eb81ab81056d0a40021d",
+        "frontend_summary": "e87593af82d6891fd801323ccac579cc9419bd6b815e7ef1f83e41ae1debbf80",
+        "raw_eq4_observations": "28b8edd6b92fc9d7c3f38c7f02d1ef3938186352d47d45e06effa15bf1365ce8",
+        "resource": "2742575afbaf5ef596b8b59720a1cde2a738e9b1904ff1232fa354b7344675e0",
+        "scene_result": "76c9e3ea4f86f2d96d427499e618898c64adcdf4b490f42712cb53597228132a",
+        "track_ages": "be3b107e0875aaf9be0c25998480d8b295a5d5c7f5b37e9d290ce8eeac77087e",
+        "views": "d70f755f8457ab5d6ba189001096fb48c424f9330bdf99343a33946a0886e26d",
+        "window_support": "aa5584520d1df0d8b255af05c1774d14c9e9502486c55756b98c5d39d221c711"
+      },
+      "status": "method_terminal"
+    }
+  },
+  "finished": {
+    "finished": "2026-12-02T22:03:45.054162+00:00",
+    "remaining_study_containers": 0
+  },
+  "frontends_compared": [
+    "ms",
+    "s",
+    "us"
+  ],
+  "identical_recording_timeline_and_efast_vs_ms": true,
+  "metadata_sha256": {
+    "authority": "5b652aa1f4b273b20990881716cae92571a5d2d61045a8ff8e0689bf8b0c439b",
+    "control_db": "1484c86da91257967290d5e2a6cda8f249032b1ad59c12ffd9f62547bac414ba",
+    "finished": "e1d904a19d326247757fee688a927eaa63508dd5aa8c33b67e93ec8a68a0b918",
+    "preflight": "471d58939f2ae3c98e6f2ae81f1e2f9123ec59d1d6919420247a3dacc8b4eb0e"
+  },
+  "preflight": {
+    "end": "2026-12-02T22:00:05.915543+00:00",
+    "image": "sha256:6d9c5c449d944d4896706ae241680183e08ba04536c36b3004f8e014c898ff60",
+    "parent": "sha256:4ace057d43b16edb62355407c6928f53f01ecde5fcdf67d34c0011a8efaec996",
+    "revision": "5cdd83daeb0bb1ba09ab1b5c79840b0e91e77186",
+    "source": "e5c3ec7d474f1a45f6001cf014087899ee35620db9c0bc4bcab7438f5491e7cc",
+    "tests_sha256": "d22acdd112e134d4e43348542475af4a577d87b2c2f22ca36cd2d1ea02fa82b1"
+  },
+  "scene": "hubble-diagonal-fast",
+  "schema": "esfo-fig7-metric-comparison-v1",
+  "scope": "Single, previously observed recording; joint metric scale sensitivity only. No ground-truth accuracy or recommendation of a replacement reference unit."
+}

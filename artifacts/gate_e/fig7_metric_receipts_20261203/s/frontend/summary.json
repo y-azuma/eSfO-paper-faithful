@@ -1,0 +1,60 @@
+{
+  "after_track_merge_observations": {
+    "max": 7,
+    "median": 3.0,
+    "p95": 4.0,
+    "total": 6160,
+    "windows_ge_15": 0,
+    "windows_ge_25": 0
+  },
+  "archived_ms_arrays_exact": null,
+  "artifacts": {
+    "raw_eq4_observations": {
+      "sha256": "e70d434efddeb6bcf3a544888a918696289e4b6fe77a0a4fd4b829a110f11966",
+      "size_bytes": 298016
+    },
+    "track_ages": {
+      "sha256": "05017411e58f49ae35c7a2b87f566a876c69a5b996edf4729c90b8fe56591af2",
+      "size_bytes": 654
+    },
+    "views": {
+      "sha256": "92e2fdd1e2ece0ee31d4f60d75a4fcad6c2d731559c6b098110839d1a68318f5",
+      "size_bytes": 164586
+    },
+    "window_support": {
+      "sha256": "69111e94383e81e6b503b6a50bdff2969b4320d8ebc429f8e43670aa8f93f5ce",
+      "size_bytes": 48784
+    }
+  },
+  "before_track_merge_hdbscan_clusters": {
+    "max": 7,
+    "median": 3.0,
+    "p95": 4.0,
+    "total": 6160,
+    "windows_ge_15": 0,
+    "windows_ge_25": 0
+  },
+  "cluster_count": 14,
+  "corner_count": 1079393,
+  "corner_mask_sha256": "39492d7008d8e8d546dcb01cc14a84c3387fe6ca75f5db603c510c2e55d99419",
+  "density_kept_corner_count": 459671,
+  "duration_us": 59991863,
+  "event_count": 20674726,
+  "events_in_eq4_observations": 458494,
+  "evidence_class": "experimental_diagnostic",
+  "expected_positive_raw_pairs": 1995003,
+  "expected_raw_correspondence_rows": 5561278,
+  "hdbscan_noise_count": 1104,
+  "input_identity_sha256": "bd0c8d4bd90a493c1306287fcc4d038908cda99573ea6ef5cb975d0191a10a43",
+  "logical_window_count": 1998,
+  "max_reduction": 0,
+  "metric_units_per_us": 1e-06,
+  "observation_count": 6160,
+  "scene": "hubble-diagonal-fast",
+  "schema": "esfo-fig7-metric-frontend-v1",
+  "track_count": 8,
+  "unit": "s",
+  "whole_sequence": true,
+  "window_width_ms": 30.0,
+  "windows_reduced": 0
+}

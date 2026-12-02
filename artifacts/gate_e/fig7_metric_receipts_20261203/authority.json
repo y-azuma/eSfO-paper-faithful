@@ -1,0 +1,14 @@
+{
+  "claude_code_approved": true,
+  "codex_approved": true,
+  "commit": "55e1cde09d7930cac2b18ae124a9ad2443e0035a",
+  "protocol": "fig7_metric_scale_protocol",
+  "review_head": "5cdd83daeb0bb1ba09ab1b5c79840b0e91e77186",
+  "root": "fig7-metric-units-v1",
+  "scene": "hubble-diagonal-fast",
+  "units": [
+    "ms",
+    "s",
+    "us"
+  ]
+}
