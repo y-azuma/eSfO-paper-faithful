@@ -1,0 +1,24 @@
+{
+  "scope": "qualitative_fig11_style_synthetic_only",
+  "renderer_commit_with_identical_source": "01b051b5d2fa78506ff3d0ce0770398fbf890980",
+  "renderer_sha256": "d96c3ee1c09737c6e67b94ed257287aad467b79fc7d87e200678a50de9ce7de6",
+  "fixture_semantic_sha256": "6f6ed424b40eeb0894fe0ba6f2a38d27038941aca1966c1528627a28fc2e827b",
+  "fixture_events_sha256": "2b2b36222ab3723ab8f19aa3017f565352a3d86fb899b9c16ff29fa1e04f2858",
+  "fixture_calibration_sha256": "4054bb8ed17a6273a717d15a58a5459311caf6e70c4bce36dc47245f7c3cfd0e",
+  "saved_orbit_parameters_sha256": "0494598c89732a5f1bf3631293bd4d1d4a72f45b5856d3becb58b63e8c8a0a2c",
+  "png_sha256": "2a4e689dffce2e8d255fadb5080a9bd40ff4b57c0cc5a1cf5d758c401c09cfcc",
+  "opencv_version": "4.9.0",
+  "canvas": {"width": 640, "height": 482},
+  "background": {
+    "interval": "complete synthetic recording",
+    "event_count": 414721,
+    "events_outside_canvas_after_rounding": 0,
+    "polarity": "count_both_together",
+    "raster": "undistort_points_fixed_K_round_half_to_even_count_log1p_scale_max"
+  },
+  "line_abc": [0.9999999998315592, -1.8354336926323197e-05, -319.9964960986083],
+  "endpoints_xy": [[319.99649615250877, 0.0], [320.0053245885718, 481.0]],
+  "synthetic_gt_projected_axis_x_px": 320.0,
+  "synthetic_image_line_angle_error_deg": 0.0010516260416984847,
+  "synthetic_maximum_segment_x_deviation_px": 0.00532458857179563
+}

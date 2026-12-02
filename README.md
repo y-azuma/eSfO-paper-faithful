@@ -5,7 +5,18 @@ Latif, Park, and Chin, CVPR 2024).
 
 ## Status
 
-**Gate D: independent review completed; E1/E2 changes required before TOPSPIN.**
+**Reference implementation and limited TOPSPIN diagnostics.**
+
+The frozen reference and its accelerated equivalent have been tested on
+synthetic inputs. The fixed three public scenes and the separate
+[Fig. 7 scene diagnostic](docs/topspin_figure7_diagnostic_result.md) reached
+COLMAP but did not reconstruct. These are limited diagnostics, not a
+reproduction of the paper's numerical TOPSPIN results. The full dataset
+was not run. The Fig. 11 axis renderer operates only on accepted saved
+reconstructions; the included example is synthetic.
+
+### Review history
+
 Gates A--C are mutually approved after independent Codex/Claude Code review.
 Claude Code's focused re-review of final commit
 `9313c6da48399432e06cc080f07f832574176aae` approved the sparse-view
@@ -16,11 +27,11 @@ implemented and tested only on synthetic fixtures; no public-TOPSPIN
 performance result is accepted as a paper reproduction result. Gate D's
 result-independent N1, N3, and N4 closures are recorded in the governing
 documents. Claude Code accepted the pre-registered Linux N6 scale evidence
-and the N5 aggregation, but requires separate end-to-end distorted-input
-evidence (E1) and LM termination diagnostics (E2) before closing Gate D.
-See [`docs/gate_d_report.md`](docs/gate_d_report.md) for the evidence and
-[`docs/topspin_runbook.md`](docs/topspin_runbook.md) for the draft runner.
-Public TOPSPIN execution is still blocked.
+and the N5 aggregation. The later E1 distorted-input test and E2 LM
+termination reporting are recorded in
+[`docs/open_review_items.md`](docs/open_review_items.md). See
+[`docs/topspin_runbook.md`](docs/topspin_runbook.md) for the guarded runner.
+No additional public execution is authorized by the latest code changes.
 The authors' paper-listed code URL and the supplementary material referenced
 by the paper are currently unavailable.
 
@@ -66,5 +77,5 @@ The first Gate 0 review of commit `7e498ee` requested documentation changes.
 Claude Code conditionally approved the revised interpretation at `6826b9f`
 and authorized Gate A. It subsequently approved the `d57e63f` convention
 follow-up and the `dffc27b` Gate A implementation with no blocking findings,
-authorizing Gate B. Public-data execution remains blocked by the later gates.
+authorizing Gate B at that point.
 

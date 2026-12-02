@@ -1,0 +1,28 @@
+{
+  "scope": "exploratory_previous_public_frontend_recomputation_only",
+  "authority": "separate read-only investigation after the original Fig. 7 evaluation was finalized; not part of the preregistered one-run protocol",
+  "platform": "4070PC, CPU-only, network disabled, read-only container and mounts",
+  "resource_limits": {"memory_bytes": 27917287424, "swap_bytes": 0, "timeout_s": 180},
+  "revision": "e13b83a691bd5a42e1f1b57ef5d1b4992c483489",
+  "source_tree_sha256": "3a15fdcfbb9ddc7df383d02fd84a044647a14652912b71f7b5f57600a3552461",
+  "image": "sha256:84159f3fdbfb9c5330e87f70a68b03df8ff58077aca071cd0420f7f8f6b11436",
+  "transcribed_python_with_header_sha256": "1d7df698d22de49a4e8eb5a50b5c086db1ab0048001c9b189c664c6bc420ff79",
+  "archive_sha256": "78ebe41ea48f9a164529e4cf9057e6b944f92285c4f7a1a165f1f3a178d0439e",
+  "audited_converted_event_sha256": "23139fadd311016dc42ad8e2a9bb015002cc7e0f0af5faf62e432b207d59f5d4",
+  "audited_calibration_sha256": "cdbe1b14b8d7ec73bd105007995ecc12214dbee088a9caa154f6c14dca9a20ec",
+  "original_eq4_sha256": "d7cc7139d09895636d3b195611497294ca2ad91a72536dac290e902a556623bb",
+  "colmap_or_optimizer_rerun": false,
+  "original_output_modified": false,
+  "parameter_selection": false,
+  "container_removed": true,
+  "exit_code": 0,
+  "stdout_result": {
+    "after_track_merge_observations": {"max": 13, "median": 6.0, "p95": 10.0, "total": 12910, "windows_ge_15": 0, "windows_ge_25": 0},
+    "before_track_merge_hdbscan_clusters": {"max": 14, "median": 7.0, "p95": 10.0, "total": 13249, "windows_ge_15": 0, "windows_ge_25": 0},
+    "existing_eq4_observations_exact": true,
+    "max_reduction": 3,
+    "scene": "hubble-diagonal-fast",
+    "windows": 1998,
+    "windows_reduced": 307
+  }
+}
