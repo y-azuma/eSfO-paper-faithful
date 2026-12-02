@@ -16,11 +16,12 @@ import numpy as np
 import pytest
 
 from esfo import topspin_worker as worker
+from esfo.metric_scale_backend import run_metric_backend
 from esfo.colmap import Calibration, iter_pair_matches
 from esfo.gtsam_backend import (
     OrbitFactorKeys, OrbitOptimizationTermination, count_nonpositive_depth_factors,
 )
-from esfo.provenance import file_identity
+from esfo.provenance import canonical_hash, file_identity
 from esfo.topspin_coordinate_audit import opencv_coordinate_runtime_identity
 from esfo.topspin_input import VerifiedTopspinScene
 from esfo.tracks import TrackObservation
@@ -226,6 +227,76 @@ def _run(scene, root):
 
 def _result(root):
     return json.loads((root / "scene_result.json").read_text())
+
+
+def _diagnostic_checkpoint(path, scene, observations):
+    path.mkdir()
+    views = worker.build_undistorted_views(
+        observations, max_window_index=WINDOWS, calibration=scene.calibration,
+    )
+    worker._write_views(path / "views.npz", views)
+    data = {
+        "schema": "esfo-fig7-metric-frontend-v1", "scene": scene.scene_name,
+        "unit": "s", "metric_units_per_us": 1e-6, "logical_window_count": WINDOWS,
+        "observation_count": len(observations),
+        "input_identity_sha256": canonical_hash(scene.input_identity),
+        "artifacts": {"views": file_identity(path / "views.npz")},
+    }
+    (path / "summary.json").write_text(json.dumps(data))
+
+
+def _metric_run(scene, checkpoint, out):
+    return run_metric_backend(
+        scene, checkpoint, out, code={"synthetic": True}, dependencies={"synthetic": True},
+        colmap_executable=Path("/not/executed/colmap"),
+    )
+
+
+@pytest.mark.parametrize("empty_verified", [False, True])
+def test_metric_diagnostic_runs_shared_backend_with_real_graph(
+    scene, tmp_path, synthetic_frontend, synthetic_colmap, empty_verified,
+):
+    commands = synthetic_colmap(mapper_exit=int(empty_verified), degenerate_geometry=empty_verified)
+    checkpoint, out = tmp_path / "handoff", tmp_path / "backend"
+    _diagnostic_checkpoint(checkpoint, scene, synthetic_frontend[0].observations)
+    result = _metric_run(scene, checkpoint, out)
+    assert not synthetic_frontend[1]
+    assert result["frontend_support_limit"] is None
+    assert result["pair_stats_limitation"] is None
+    raw = result["pair_stats"]["raw"]
+    pairs = WINDOWS * (WINDOWS - 1) // 2
+    assert raw == dict(recorded_pairs=pairs, positive_pairs=pairs, total_rows=pairs * POINT_COUNT,
+                       max_rows_per_pair=POINT_COUNT, pairs_ge15=pairs, pairs_ge25=0)
+    assert result["expected_raw_correspondence_rows_from_track_membership"] == raw["total_rows"]
+    assert result["orbit_accepted"] is not empty_verified
+    assert commands[:3] == ["database_creator", "matches_importer", "mapper"]
+    if empty_verified:
+        assert result["pair_stats"]["verified"]["total_rows"] == 0
+        assert result["pair_stats"]["verified"]["recorded_pairs"] == pairs
+        assert result["first_failure"]["detail_code"] == "no_verified_pairs"
+    else:
+        assert result["pair_stats"]["verified"] == raw
+        assert [s["stage"] for s in result["stages"]] == [s for s, _ in worker.STAGES]
+    with pytest.raises(FileExistsError):
+        _metric_run(scene, checkpoint, out)
+
+
+def test_metric_diagnostic_tampering_and_no_measurement_are_not_verified_zero(
+    scene, tmp_path, monkeypatch,
+):
+    checkpoint, out = tmp_path / "handoff", tmp_path / "backend"
+    _diagnostic_checkpoint(checkpoint, scene, [])
+    monkeypatch.setattr(worker, "_command_runner", lambda _: lambda *a: 1 / 0)
+    report = _metric_run(scene, checkpoint, out)
+    assert report["expected_raw_correspondence_rows_from_track_membership"] == 0
+    assert report["frontend_support_limit"] == "no_eq4_observations"
+    assert report["pair_stats"] is None
+    assert report["pair_stats_limitation"] == "no_confirmed_completed_matches_import"
+    assert report["first_failure"]["stage"] == "colmap"
+    with (checkpoint / "views.npz").open("ab") as file:
+        file.write(b"changed")
+    with pytest.raises(ValueError, match="digest"):
+        _metric_run(scene, checkpoint, tmp_path / "unused")
 
 
 def test_success_preserves_exact_artifacts_and_distortion(

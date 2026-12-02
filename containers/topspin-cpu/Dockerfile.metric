@@ -1,0 +1,10 @@
+# The host checks this tag's immutable image ID before and after building.
+FROM esfo-topspin-cpu:arxiv-v1-01b051b5d2
+ARG REVISION
+ARG SOURCE
+COPY esfo/ /opt/esfo/esfo/
+COPY tests/ /opt/esfo/tests/
+COPY scripts/ /opt/esfo/scripts/
+COPY containers/colmap-3.9.1/ /opt/esfo/containers/colmap-3.9.1/
+RUN printf '%s\n' "$REVISION" > /opt/esfo/git-revision && printf '%s\n' "$SOURCE" > /opt/esfo/source-sha256 && python3.10 -c 'from esfo.provenance import source_tree_hash; from pathlib import Path; assert source_tree_hash(".") == Path("source-sha256").read_text().strip()'
+LABEL org.esfo.git.revision=$REVISION org.esfo.source.sha256=$SOURCE

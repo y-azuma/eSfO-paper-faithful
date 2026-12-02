@@ -151,6 +151,25 @@ def run_topspin_worker(
     colmap_executable: Path,
 ) -> dict[str, Any]:
     """Execute the eight frozen stages with verified inputs and no fallback."""
+    return _run_topspin_stages(
+        scene, work_root, code_identity=code_identity, dependencies=dependencies,
+        colmap_executable=colmap_executable,
+    )
+
+
+def _run_topspin_stages(
+    scene: VerifiedTopspinScene,
+    work_root: Path,
+    *,
+    code_identity: Mapping[str, Any],
+    dependencies: Mapping[str, Any],
+    colmap_executable: Path,
+    diagnostic_frontend: Callable[[Path], StageExecution] | None = None,
+    diagnostic_identity: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Shared stage graph; an external frontend must carry a diagnostic identity."""
+    if (diagnostic_frontend is None) != (diagnostic_identity is None):
+        raise ValueError("diagnostic frontend and identity must be supplied together")
     work_root = work_root.resolve()
     work_root.mkdir(parents=True, exist_ok=True)
     if (work_root / "scene_result.json").exists():
@@ -407,7 +426,7 @@ def run_topspin_worker(
         return StageExecution({"scene": save("scene_report", directory, data)}, data)
 
     callbacks = (
-        input_stage, frontend_stage, colmap_execute_stage, colmap_validate_stage,
+        input_stage, diagnostic_frontend or frontend_stage, colmap_execute_stage, colmap_validate_stage,
         frequency_stage, geometry_stage, optimization_stage, scene_stage,
     )
 
@@ -417,9 +436,14 @@ def run_topspin_worker(
             return callback(directory)
         return execute
 
+    stage_config = (
+        {"method": "paper_faithful", "frontend": REFERENCE_FRONTEND.as_dict()}
+        if diagnostic_identity is None
+        else {"method": "metric_scale_diagnostic", "external_frontend": dict(diagnostic_identity)}
+    )
     stages = tuple(
         PipelineStage(
-            name, {"method": "paper_faithful", "frontend": REFERENCE_FRONTEND.as_dict()},
+            name, stage_config,
             wrap(failure_stage, callback), failure_stage=failure_stage,
         )
         for (name, failure_stage), callback in zip(STAGES, callbacks, strict=True)
@@ -439,7 +463,8 @@ def run_topspin_worker(
         for name, stage in report_stages.items()
     }
     payload = {
-        "schema": "esfo-topspin-scene-v1", "scene": scene.scene_name,
+        "schema": ("esfo-topspin-scene-v1" if diagnostic_identity is None
+                   else "esfo-metric-scale-diagnostic-scene-v1"), "scene": scene.scene_name,
         "status": "completed" if result.completed else "failed",
         "first_failure": result.first_failure, "diagnostics": partial,
         "unavailable_metrics": UNAVAILABLE, "stages": result.records,
