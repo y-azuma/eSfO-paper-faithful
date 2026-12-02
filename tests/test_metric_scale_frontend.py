@@ -4,10 +4,11 @@ import numpy as np
 import pytest
 
 from esfo.audit_fixtures import build_efast_oracle_events
-from esfo.colmap import Calibration
+from esfo.colmap import Calibration, IndexedView, expected_raw_correspondence_count, iter_pair_matches
 from esfo.data import EventSequence
 from esfo.metric_scale_frontend import (
-    _require_exact_arrays, _window_support, evaluate_frontend, main,
+    _expected_raw_counts, _require_exact_arrays, _window_support, _write_physical_track_ages,
+    evaluate_frontend, main,
 )
 from esfo.topspin_worker import _read_views
 
@@ -23,6 +24,9 @@ def test_all_three_share_physical_timeline_efast_and_production_wire_format(tmp_
         assert len(views) == report["logical_window_count"]
         assert sum(len(v.track_ids) for v in views) == report["observation_count"]
         assert report["after_track_merge_observations"]["total"] == report["observation_count"]
+        oracle = list(iter_pair_matches(views))
+        assert report["expected_positive_raw_pairs"] == len(oracle)
+        assert report["expected_raw_correspondence_rows"] == sum(len(pair.matches) for pair in oracle)
         assert report["corner_count"] > 0
         reports.append(report)
     for key in ("event_count", "duration_us", "corner_count", "corner_mask_sha256", "logical_window_count"):
@@ -47,6 +51,32 @@ def test_cluster_occupancy_uses_source_times_and_eq4_endpoint_convention():
     before, after = _window_support(data, result, 2)
     assert before.tolist() == [2, 2]
     assert after.tolist() == [1, 1]
+
+
+@pytest.mark.parametrize(("members", "expected"), [
+    ([[], [], []], (0, 0)),
+    ([[30], [10], [20]], (0, 0)),
+    ([[7, 3_000_000_000], [], [7, 3_000_000_000], [7]], (3, 4)),
+    ([[2], [9], [9], [2]], (2, 2)),
+])
+def test_raw_support_exactly_matches_reference_iterator(members, expected):
+    views = tuple(IndexedView(i, i, 30. * i, f"{i}.png", np.array(ids, dtype=np.int64),
+                              np.zeros((len(ids), 2))) for i, ids in enumerate(members, 1))
+    counts = _expected_raw_counts(views[::-1])
+    assert counts == expected
+    assert counts[0] == len(list(iter_pair_matches(views)))
+    assert counts[1] == expected_raw_correspondence_count(views)
+
+
+def test_track_ages_use_physical_relative_ms_not_metric_points(tmp_path):
+    ts = [8_000_000_000_000_000_000 + offset for offset in (0, 13, 131, 308)]
+    events = EventSequence.from_arrays(ts, [0] * 4, [0] * 4, [0] * 4, width=2, height=2)
+    track = SimpleNamespace(track_id=33, event_indices=[1, 2], points_txy=np.zeros((2, 3)))
+    result = SimpleNamespace(association=SimpleNamespace(tracks=[track]))
+    _write_physical_track_ages(tmp_path / "out.npz", result, events)
+    with np.load(tmp_path / "out.npz", allow_pickle=False) as archive:
+        assert archive["track_ids"].tolist() == [33]
+        assert archive["duration_ms"].tolist() == [0.131 - 0.013]
 
 
 def test_parity_rejects_signed_zero_drift(tmp_path):

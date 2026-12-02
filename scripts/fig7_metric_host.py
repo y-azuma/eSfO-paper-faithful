@@ -115,6 +115,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["prepare", "run"])
     parser.add_argument("review_revision")
+    parser.add_argument("--approval-commit", help="direct child with review receipt; required for public run")
     args = parser.parse_args()
     os.umask(0o077)
     rev = out("git", "rev-parse", "HEAD")
@@ -172,14 +173,29 @@ def main():
     receipt = json.loads((preflight / "passed.json").read_text())
     if receipt["revision"] != rev or receipt["parent"] != PARENT:
         raise RuntimeError("wrong preflight")
+    child = args.approval_commit or ""
+    receipt_path = "artifacts/gate_e/fig7_metric_public_approval.json"
+    if (not re.fullmatch("[a-f0-9]{40}", child) or out("git", "rev-parse", child+"^") != rev
+            or out("git", "diff", "--name-only", rev, child) != receipt_path):
+        raise RuntimeError("expected a single-purpose approval commit directly following the reviewed revision")
+    approval = json.loads(out("git", "show", child+":"+receipt_path))
+    if approval != {"review_head":rev, "protocol":"fig7_metric_scale_protocol",
+                    "root":ROOT.name, "scene":SCENE, "units":["ms","s","us"],
+                    "codex_approved":True, "claude_code_approved":True}:
+        raise RuntimeError("approval does not bind the specified study")
     ROOT.mkdir()
     put(ROOT / "preflight.json", receipt)
+    put(ROOT / "authority.json", {"commit": child, **approval})
     for unit in ("ms", "s", "us"):
         finished = run(unit, receipt["image"])
         if unit == "ms":
             if not finished:
                 raise RuntimeError("reference condition did not finish; halt")
             sp.run(["python3", "scripts/check_fig7_metric_control.py", str(ROOT/unit)], check=True)
+            archived = BASE / "runs/topspin/figure7-positive-v1/scenes" / SCENE / "worker"
+            with (ROOT / "control_db.json").open("x") as f:
+                sp.run(["python3", "scripts/check_fig7_metric_db.py", str(ROOT/unit), str(archived)],
+                       check=True, stdout=f)
     if out(*DOCKER, "ps", "-aq", "--filter", "label=org.esfo.fig7metric=v1"):
         raise RuntimeError("unexpected remaining metric container")
     put(ROOT / "finished.json", {"finished": tick(), "remaining_study_containers": 0})

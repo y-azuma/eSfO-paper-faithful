@@ -8,6 +8,7 @@ eFAST timeline, observation timestamps, or camera model) may vary.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Sequence
 from dataclasses import replace
 import hashlib
 import math
@@ -16,7 +17,7 @@ from types import MappingProxyType
 
 import numpy as np
 
-from .colmap import Calibration, build_undistorted_views
+from .colmap import Calibration, IndexedView, build_undistorted_views
 from .config import REFERENCE_FRONTEND
 from .data import EventSequence
 from .experimental import run_frontend_raw_sensitivity
@@ -33,6 +34,7 @@ UNITS = MappingProxyType({"s": 1e-6, "ms": 1e-3, "us": 1.0})
 _BASELINE = MappingProxyType({
     "raw_eq4_observations": "d7cc7139d09895636d3b195611497294ca2ad91a72536dac290e902a556623bb",
     "views": "9640eaf10986422047602f5bc896a9aa73d00477ba371d4b83b89b3de889c2cb",
+    "track_ages": "44ac8b880a82bc76975d4032c690d0787547c8bddc9b3d5243cff7edce7d41e9",
 })
 _ORIGINAL_INPUT = MappingProxyType({
     "archive": "78ebe41ea48f9a164529e4cf9057e6b944f92285c4f7a1a165f1f3a178d0439e",
@@ -83,6 +85,46 @@ def _require_exact_arrays(frozen: Path, candidate: Path) -> None:
                 raise ValueError(f"archived baseline: {key} differs at byte level")
 
 
+def _expected_raw_counts(views: Sequence[IndexedView]) -> tuple[int, int]:
+    """Exact potential positive pairs and rows, before COLMAP, not inliers.
+
+    Use one bit per logical window for each track. Unioning these bitsets
+    counts a pair once even if multiple tracks share it. Counting two-window
+    combinations per track counts each raw match row once. This avoids a
+    Python object per pair and allocation proportional to the largest track ID.
+    IndexedView enforces unique track IDs within a window.
+    """
+    if len({view.image_id for view in views}) != len(views):
+        raise ValueError("duplicate image ID")
+    occupancy: dict[int, int] = {}
+    for index, view in enumerate(views):
+        bit = 1 << index
+        for track in view.track_ids:
+            key = int(track)
+            occupancy[key] = occupancy.get(key, 0) | bit
+    rows = sum(math.comb(mask.bit_count(), 2) for mask in occupancy.values())
+    pairs = 0
+    for index, view in enumerate(views):
+        joined = 0
+        for track in view.track_ids:
+            joined |= occupancy[int(track)]
+        pairs += (joined >> (index + 1)).bit_count()
+    return pairs, rows
+
+
+def _write_physical_track_ages(path: Path, result: FrontendResult, events: EventSequence) -> None:
+    # Recreate the frozen worker's last-minus-first *relative milliseconds*,
+    # with each endpoint divided before subtraction for exact ms parity. Do
+    # not subtract scaled metric coordinates (s and us have different units).
+    first = int(events.t_us[0])
+    tracks = result.association.tracks
+    def ms(index):
+        return (int(events.t_us[index]) - first) / 1000.
+    np.savez(path, track_ids=np.asarray([t.track_id for t in tracks], dtype=np.int64),
+             duration_ms=np.asarray([ms(t.event_indices[-1]) - ms(t.event_indices[0])
+                                     for t in tracks], dtype=np.float64))
+
+
 def evaluate_frontend(
     events: EventSequence, calibration: Calibration, unit: str, output: Path,
 ) -> dict:
@@ -104,10 +146,12 @@ def evaluate_frontend(
     views = build_undistorted_views(result.observations, max_window_index=n_windows, calibration=calibration)
     _write_views(output / "views.npz", views)
     _write_raw_eq4_observations(output / "raw_eq4_observations.npz", result.observations)
+    _write_physical_track_ages(output / "track_ages.npz", result, events)
+    positive_pairs, raw_rows = _expected_raw_counts(views)
     before, after = _window_support(events, result, n_windows)
     np.savez(output / "window_support.npz", window_index=np.arange(1, n_windows + 1),
              clusters_before_merge=before, observations_after_merge=after)
-    keys = ("views", "raw_eq4_observations", "window_support")
+    keys = ("views", "raw_eq4_observations", "window_support", "track_ages")
     artifacts = {}
     for key in keys:
         path = output / f"{key}.npz"
@@ -122,6 +166,7 @@ def evaluate_frontend(
         "hdbscan_noise_count": int(result.clustering.metadata["noise_count"]),
         "cluster_count": len(result.clustering.clusters), "track_count": len(result.association.tracks),
         "logical_window_count": n_windows, "observation_count": len(result.observations),
+        "expected_positive_raw_pairs": positive_pairs, "expected_raw_correspondence_rows": raw_rows,
         "events_in_eq4_observations": sum(obs.event_count for obs in result.observations),
         "before_track_merge_hdbscan_clusters": _support_stats(before),
         "after_track_merge_observations": _support_stats(after),
@@ -138,10 +183,15 @@ def main(argv=None) -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--baseline-eq4", type=Path)
     parser.add_argument("--baseline-views", type=Path)
+    parser.add_argument("--baseline-track-ages", type=Path,
+                        help="defaults to track_ages.npz beside --baseline-views (ms only)")
     args = parser.parse_args(argv)
-    refs = {"raw_eq4_observations": args.baseline_eq4, "views": args.baseline_views}
+    ages = args.baseline_track_ages
+    if ages is None and args.baseline_views is not None:
+        ages = args.baseline_views.with_name("track_ages.npz")
+    refs = {"raw_eq4_observations": args.baseline_eq4, "views": args.baseline_views, "track_ages": ages}
     if any((args.unit == "ms") != (value is not None) for value in refs.values()):
-        parser.error("ms requires both archived baseline files; s/us accept neither")
+        parser.error("ms requires archived Eq4, views and track ages; s/us accept none")
     if args.output.exists():
         raise FileExistsError(args.output)
     assert_topspin_container_memory_limit()
@@ -159,6 +209,8 @@ def main(argv=None) -> int:
     if args.unit == "ms":
         for name, path in refs.items():
             _require_exact_arrays(path, args.output / f"{name}.npz")
+        if summary["artifacts"]["track_ages"]["sha256"] != _BASELINE["track_ages"]:
+            raise ValueError("candidate track-ages archive differs from the frozen bytes")
     summary.update(scene=SCENE, input_identity_sha256=canonical_hash(identity),
                    archived_ms_arrays_exact=True if args.unit == "ms" else None)
     # No success marker for incomplete computations or failed parity.
