@@ -1,0 +1,17 @@
+........................................................................ [ 16%]
+........................................................................ [ 33%]
+.................................s...................................... [ 50%]
+........................................................................ [ 67%]
+........................................................................ [ 84%]
+.................................................................        [100%]
+=============================== warnings summary ===============================
+tests/test_clustering.py: 4 warnings
+tests/test_gate_d_synthetic.py: 4 warnings
+tests/test_metric_scale_frontend.py: 3 warnings
+  /opt/esfo-python/lib/python3.10/site-packages/hdbscan/hdbscan_.py:1170: DeprecationWarning: `alltrue` is deprecated as of NumPy 1.25.0, and will be removed in NumPy 2.0. Please use `all` instead.
+    self._all_finite = is_finite(X)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_gate_d_synthetic.py:559: non-Linux guard only
+424 passed, 1 skipped, 11 warnings in 53.42s

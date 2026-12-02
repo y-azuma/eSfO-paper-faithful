@@ -60,5 +60,7 @@ RunPod・共用GPUは使っていない。
 1つの物理特徴が複数IDに分断された割合と、複数の特徴が1つのIDに混ざった割合を
 分けて確かめるのが次の切り分けになる。いずれも今回の実測結果ではない。
 
+[4070 PCの事前テストログ](../artifacts/gate_e/fig7_metric_preflight_pytest_20261203.txt)・
+[同じイメージのD-016差分](../artifacts/gate_e/fig7_metric_d016_20261203.json)・
 [全条件の照合済み集計](../artifacts/gate_e/fig7_metric_terminal_20261203.json)・
 [原本とハッシュ一致を確認した実行記録16ファイル](../artifacts/gate_e/fig7_metric_receipts_20261203)。
