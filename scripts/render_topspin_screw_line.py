@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from esfo.colmap import Calibration
+from esfo.colmap import Calibration, undistort_points
 from esfo.data import EventSequence
 from esfo.provenance import atomic_write_json, canonical_hash, file_identity
 from esfo.screw_line import ScrewLine, project_screw_line
@@ -20,7 +20,7 @@ from scripts.run_topspin import _finalize_scene, _read_object, summarize_ledger
 
 def render_event_overlay(
     events: EventSequence, calibration: Calibration, axis: ScrewLine,
-) -> tuple[bytes, str]:
+) -> tuple[bytes, dict]:
     """Encode a qualitative PNG; rendering choices are not paper parameters."""
     import cv2
 
@@ -29,12 +29,18 @@ def render_event_overlay(
     if not len(events):
         raise ValueError("a nonempty event recording is required")
     width, height = events.width, events.height
-    # Count both polarities at their native pixels, then correct the image grid.
-    # This inverse-resampling step is for visibility, not a physical event count.
+    # Identical raw pixel centers undergo the same Eq. (4) coordinate mapping.
+    # Aggregate before mapping to avoid rectifying millions of duplicates.
     coords = np.asarray(events.y, dtype=np.int64) * width + events.x
-    counts = np.bincount(coords, minlength=width * height).reshape(height, width).astype(np.float32)
-    K = calibration.camera_matrix
-    rectified = cv2.undistort(counts, K, calibration.distortion, None, K)
+    counts = np.bincount(coords, minlength=width * height)
+    occupied = np.flatnonzero(counts)
+    xy = np.column_stack((occupied % width, occupied // width))
+    corrected = np.rint(undistort_points(xy, calibration, cv2_module=cv2))
+    keep = ((corrected[:, 0] >= 0) & (corrected[:, 0] < width)
+            & (corrected[:, 1] >= 0) & (corrected[:, 1] < height))
+    cols, rows = corrected[keep].astype(np.int64).T
+    rectified = np.zeros((height, width), dtype=np.int64)
+    np.add.at(rectified, (rows, cols), counts[occupied[keep]])
     gray = np.log1p(rectified)
     peak = float(gray.max())
     if peak:
@@ -46,7 +52,11 @@ def render_event_overlay(
     success, encoded = cv2.imencode(".png", bgr)
     if not success:
         raise OSError("OpenCV could not encode the screw-line PNG")
-    return encoded.tobytes(), str(cv2.__version__)
+    return encoded.tobytes(), {
+        "raster": "undistort_points_fixed_K_round_half_to_even_count_log1p_scale_max",
+        "events_outside_canvas_after_rounding": int(counts[occupied[~keep]].sum()),
+        "opencv_version": str(cv2.__version__),
+    }
 
 
 def render_saved_scene(
@@ -101,12 +111,11 @@ def render_saved_scene(
                     data_identity=scene.input_identity)
         if axis.status == "available":
             events = load_topspin_scene(scene)
-            png, cv_version = render_event_overlay(events, scene.calibration, axis)
+            png, raster_metadata = render_event_overlay(events, scene.calibration, axis)
             base["background"] = {
                 "interval": "complete_verified_recording", "event_count": len(events),
                 "first_t_us": int(events.t_us[0]), "last_t_us": int(events.t_us[-1]),
-                "polarity": "count_both_together", "raster": "undistort_then_log1p_and_max_scale",
-                "opencv_version": cv_version,
+                "polarity": "count_both_together", **raster_metadata,
             }
     destination.mkdir(mode=0o700)
     if png is not None:

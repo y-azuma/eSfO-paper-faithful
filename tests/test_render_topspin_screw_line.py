@@ -79,9 +79,20 @@ def test_render_checks_input_binding_and_draws_rectified_pixels(inputs, monkeypa
     monkeypatch.setattr(render, "load_topspin_scene", lambda *_: events)
     result = render.render_saved_scene(*args)
     assert result["status"] == "available" and result["background"]["event_count"] == 2
+    assert result["background"]["events_outside_canvas_after_rounding"] == 0
     assert result["coordinate_frame"] == "fixed_K_undistorted_pixel_centers"
     png = cv2.imread(str(args[-1] / "screw_line.png"))
     assert png.shape == (9, 9, 3)
     assert png[4, 4, 2] > png[4, 4, 1]
     assert png[1, 1].tolist() == [255, 255, 255]
     assert project_screw_line(CALIBRATION.camera_matrix, ROTATION, 1.0, width=9, height=9).status == "available"
+
+
+def test_overlay_counts_outside_events_by_multiplicity():
+    pytest.importorskip("cv2")
+    calibration = Calibration(4, 4, 4, 4, -0.15, 0, 0, 0, 0)
+    events = EventSequence.from_arrays(t_us=[0, 1, 2], x=[0, 0, 3], y=[4, 4, 3],
+                                       p=[0, 1, 1], width=9, height=9)
+    axis = project_screw_line(calibration.camera_matrix, ROTATION, 1.0, width=9, height=9)
+    _, metadata = render.render_event_overlay(events, calibration, axis)
+    assert metadata["events_outside_canvas_after_rounding"] == 2

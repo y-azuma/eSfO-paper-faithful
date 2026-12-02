@@ -26,10 +26,11 @@ from esfo.topspin_reprojection import KEY_COLUMNS, SCOPE
 from scripts.run_topspin import _STAGES, _checkpoint_path, _finalize_scene, _read_object, summarize_ledger
 
 
-_REPORT_SCHEMAS = {
-    "review": "esfo-topspin-review-report-v1",
-    "figure7": "esfo-topspin-figure7-report-v1",
+_REPORT_SCHEMA_BASES = {
+    "review": "esfo-topspin-review-report",
+    "figure7": "esfo-topspin-figure7-report",
 }
+_REPORT_SCHEMA_VERSIONS = (1, 2)
 
 
 def _without_paths(value: Any) -> Any:
@@ -464,7 +465,7 @@ def _raw_eq4_audit(
     }
 
 
-def _matched(worker: Path, optimization: dict[str, Any]) -> dict[str, Any]:
+def _matched(worker: Path, optimization: dict[str, Any], *, include_denominators: bool = False) -> dict[str, Any]:
     report, _ = _verified_stage_output(worker, "work/07_optimization/optimization.json", optimization, "optimization")
     metadata = _read_object(report)["matched_colmap_comparison"]
     if metadata["status"] == "unavailable":
@@ -486,26 +487,35 @@ def _matched(worker: Path, optimization: dict[str, Any]) -> dict[str, Any]:
     residual_count = metadata["residual_count_per_method"]
     selected_count = metadata["selected_colmap_observation_count"]
     factor_count = metadata["d009_factor_count"]
-    if (any(type(n) is not int for n in (count, residual_count, selected_count, factor_count))
-            or not 0 < count == residual_count or count > min(selected_count, factor_count)
+    if ((include_denominators and any(type(n) is not int for n in (residual_count, selected_count, factor_count)))
+            or type(count) is not int or count <= 0 or count != residual_count
+            or count > min(selected_count, factor_count)
             or keys.dtype != np.int64 or keys.shape != (count, len(KEY_COLUMNS))
             or np.any(keys < 0) or np.unique(keys, axis=0).shape[0] != count
             or any(a.dtype != np.float64 or a.shape != (count, 2) or not np.all(np.isfinite(a))
                    for a in (observed, colmap, orbit))):
         raise ValueError("archived residuals violate the common observation denominator")
-    return {
+    result = {
         "status": "available", "scope": SCOPE, "matched_observation_count": count,
-        "selected_colmap_observation_count": selected_count, "d009_factor_count": factor_count,
-        "matched_fraction_of_selected_colmap_observations": count / selected_count,
-        "matched_fraction_of_d009_factors": count / factor_count,
         "colmap": vars(summarize_residuals(colmap)), "orbit_after": vars(summarize_residuals(orbit)),
         "artifact": identity,
     }
+    if include_denominators:
+        result.update({
+            "selected_colmap_observation_count": selected_count, "d009_factor_count": factor_count,
+            "matched_fraction_of_selected_colmap_observations": count / selected_count,
+            "matched_fraction_of_d009_factors": count / factor_count,
+        })
+    return result
 
 
-def report(run_root: Path, *, allow_partial: bool = False, scope: str = "review") -> dict[str, Any]:
-    if scope not in _REPORT_SCHEMAS:
+def report(
+    run_root: Path, *, allow_partial: bool = False, scope: str = "review", schema_version: int = 1,
+) -> dict[str, Any]:
+    if scope not in _REPORT_SCHEMA_BASES:
         raise ValueError("report scope must be review or figure7")
+    if type(schema_version) is not int or schema_version not in _REPORT_SCHEMA_VERSIONS:
+        raise ValueError("report schema version must be 1 or 2")
     root = run_root.resolve(strict=True)
     ledger_path, summary_path = (_regular(root / name) for name in ("ledger.json", "summary.json"))
     ledger_id, summary_id = (file_identity(path) for path in (ledger_path, summary_path))
@@ -557,7 +567,7 @@ def report(run_root: Path, *, allow_partial: bool = False, scope: str = "review"
             )
             item["track_age"] = _track_ages(worker, checkpoints.get("frontend"))
             item["fig10_style_matched_reprojection"] = (
-                _matched(worker, checkpoints["optimization"])
+                _matched(worker, checkpoints["optimization"], include_denominators=schema_version == 2)
                 if status == "completed" and item["container_cleanup_confirmed"]
                 else _unavailable("no_verified_successful_reconstruction")
             )
@@ -572,7 +582,7 @@ def report(run_root: Path, *, allow_partial: bool = False, scope: str = "review"
             "not the paper's plotted revolution or a quantitative reproduction"
         )
     return {
-        "schema": _REPORT_SCHEMAS[scope], "scope": scope, "terminal": summary["terminal"],
+        "schema": f"{_REPORT_SCHEMA_BASES[scope]}-v{schema_version}", "scope": scope, "terminal": summary["terminal"],
         "partial": not summary["terminal"], "scene_denominator": summary["scene_denominator"],
         "scene_order": summary["scene_order"], "status_counts": summary["status_counts"],
         "failure_counts": summary["failure_counts"], "scenes": scenes,
@@ -593,10 +603,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-root", required=True, type=Path)
     parser.add_argument("--allow-partial", action="store_true", help="accept a non-terminal ledger snapshot")
-    parser.add_argument("--scope", choices=tuple(_REPORT_SCHEMAS), default="review")
+    parser.add_argument("--scope", choices=tuple(_REPORT_SCHEMA_BASES), default="review")
+    parser.add_argument("--schema-version", type=int, choices=_REPORT_SCHEMA_VERSIONS, default=1,
+                        help="use version 2 to include matched-residual population counts (default: 1)")
     args = parser.parse_args()
     try:
-        result = report(args.run_root, allow_partial=args.allow_partial, scope=args.scope)
+        result = report(args.run_root, allow_partial=args.allow_partial, scope=args.scope,
+                        schema_version=args.schema_version)
         print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(2, f"eSfO TOPSPIN {args.scope} report: {error}\n")

@@ -76,6 +76,48 @@ def test_signed_radius_preserves_visible_half_line_and_is_scale_invariant():
         assert project_screw_line(k, np.eye(3), -scale, width=7, height=5) == right
 
 
+def test_dense_axis_samples_match_only_forward_segment_in_the_viewport():
+    def rz(theta):
+        c, s = math.cos(theta), math.sin(theta)
+        return np.asarray([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+
+    k = _intrinsic(fx=110, fy=100, cx=140, cy=100)
+    width, height = 281, 201
+    center = np.asarray([2.2, -1.1, 3.3])
+    # A nontrivial right-handed world basis and a nonzero orbital phase.
+    basis = np.asarray([[1., 0., 0.], [0., 0., 1.], [0., -1., 0.]])
+    phase = 1.27
+    distances = np.geomspace(1e-3, 1e4, 4000)
+    world_points = center + np.r_[-distances[::-1], 0, distances,][:, None] * basis[:, 2]
+    for tilt, roll in ((-0.34, -0.5), (0.21, 1.4), (0.57, -1.1)):
+        c, s = math.cos(tilt), math.sin(tilt)
+        r0 = rz(roll) @ np.asarray([[c, 0.0, s], [0.0, 1.0, 0.0], [-s, 0.0, c]])
+        r_cw = r0 @ rz(-phase) @ basis.T
+        radial_world = basis @ np.asarray([math.cos(phase), math.sin(phase), 0.0])
+        for radius in (-1.3, 1.3):
+            camera_center = center + radius * radial_world
+            camera_points = (world_points - camera_center) @ r_cw.T
+            homogeneous_pixels = camera_points @ k.T
+            with np.errstate(divide="ignore", invalid="ignore"):
+                pixels = homogeneous_pixels[:, :2] / homogeneous_pixels[:, 2, None]
+            in_frame = np.all((pixels >= 0) & (pixels <= [width - 1, height - 1]), axis=1)
+            depth = camera_points[:, 2]
+            forward = pixels[in_frame & (depth > 0)]
+            backward = pixels[in_frame & (depth < 0)]
+            assert len(forward) > 100 and len(backward) > 100
+            line = project_screw_line(k, r0, radius, width=width, height=height)
+            assert line.status == "available"
+            first, last = np.asarray(line.endpoints_xy)
+            segment = last - first
+            f = ((forward - first) @ segment) / (segment @ segment)
+            b = ((backward - first) @ segment) / (segment @ segment)
+            assert np.all((-1e-12 <= f) & (f <= 1.0 + 1e-12))
+            assert np.all((b < -1e-12) | (b > 1.0 + 1e-12))
+            # The samples approach both the pixel-border and the vanishing
+            # endpoint, so admitting only an interior subset also fails.
+            assert np.min(f) < 0.02 and np.max(f) > 0.98
+
+
 def test_axis_parallel_to_image_plane_has_full_clipped_segment_or_is_entirely_behind():
     k = _intrinsic()
     ahead = project_screw_line(k, _AXIS_PARALLEL_TO_IMAGE, 3.0, width=7, height=5)
