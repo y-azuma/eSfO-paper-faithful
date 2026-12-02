@@ -483,8 +483,11 @@ def _matched(worker: Path, optimization: dict[str, Any]) -> dict[str, Any]:
             "observed_xy", "colmap_residual_xy", "orbit_residual_xy",
         ))
     count = metadata["matched_observation_count"]
-    if (type(count) is not int or count <= 0 or count != metadata["residual_count_per_method"]
-            or count > min(metadata["selected_colmap_observation_count"], metadata["d009_factor_count"])
+    residual_count = metadata["residual_count_per_method"]
+    selected_count = metadata["selected_colmap_observation_count"]
+    factor_count = metadata["d009_factor_count"]
+    if (any(type(n) is not int for n in (count, residual_count, selected_count, factor_count))
+            or not 0 < count == residual_count or count > min(selected_count, factor_count)
             or keys.dtype != np.int64 or keys.shape != (count, len(KEY_COLUMNS))
             or np.any(keys < 0) or np.unique(keys, axis=0).shape[0] != count
             or any(a.dtype != np.float64 or a.shape != (count, 2) or not np.all(np.isfinite(a))
@@ -492,6 +495,9 @@ def _matched(worker: Path, optimization: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("archived residuals violate the common observation denominator")
     return {
         "status": "available", "scope": SCOPE, "matched_observation_count": count,
+        "selected_colmap_observation_count": selected_count, "d009_factor_count": factor_count,
+        "matched_fraction_of_selected_colmap_observations": count / selected_count,
+        "matched_fraction_of_d009_factors": count / factor_count,
         "colmap": vars(summarize_residuals(colmap)), "orbit_after": vars(summarize_residuals(orbit)),
         "artifact": identity,
     }

@@ -277,6 +277,14 @@ def _fft_peak_unchecked(
         )
     if not math.isfinite(sample_period_s) or sample_period_s <= 0.0:
         raise ValueError("sample_period_s must be positive and finite")
+    # A mathematically constant signal only has DC. At non-power-of-two
+    # lengths, floating-point FFT can still return tiny positive-bin values.
+    # Test exact input equality; do not threshold nonconstant signals.
+    if np.all(values == values[0]):
+        raise FrequencyInitializationError(
+            "fft_frequency_unobservable",
+            "constant mean-x signal has no positive-frequency component",
+        )
     with np.errstate(over="ignore", invalid="ignore"):
         transformed = np.fft.rfft(values, norm="backward")
         power = transformed.real ** 2 + transformed.imag ** 2

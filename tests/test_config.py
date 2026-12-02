@@ -2,8 +2,11 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+import hdbscan
+import numpy as np
 import pytest
 
+from esfo import frontend
 from esfo.config import (
     FrontendConfig,
     assert_reference_config,
@@ -126,6 +129,47 @@ def test_relative_experimental_runner_cannot_mislabel_timestamp_scale() -> None:
         raw.to_relative_ms(), density_sensitivity,
     )
     assert output.evidence_class == "Experimental"
+
+
+@pytest.mark.parametrize(("scale", "axis"), [(1e-6, "t_s"), (1.0, "t_us"), (0.0025, "t_metric")])
+def test_metric_time_sensitivity_keeps_physical_eq4_membership(monkeypatch, scale, axis) -> None:
+    offsets_us = np.array([0, 30_000, 60_000, 60_001, 90_000, 120_000, 125_000])
+    raw = EventSequence.from_arrays(
+        t_us=1_000_000 + offsets_us, x=[1, 2, 3, 4, 6, 8, 9],
+        y=[10, 20, 30, 40, 60, 80, 90], p=[0] * 7, width=16, height=96,
+    )
+    detection_times, clustering_times = [], []
+
+    def mark_all_corners(self, events):
+        detection_times.append(events.t_ms.copy())
+        return np.ones(len(events), dtype=np.bool_)
+
+    def fixed_membership(self, points):
+        clustering_times.append(points[:, 0].copy())
+        return np.zeros(len(points), dtype=np.int64)
+
+    monkeypatch.setattr(frontend._EFastDetectorUnchecked, "detect_events", mark_all_corners)
+    monkeypatch.setattr(hdbscan.HDBSCAN, "fit_predict", fixed_membership)
+    reference = run_frontend_raw(raw)
+    selected = replace(FrontendConfig(), timestamp_scale_us_to_ms=scale)
+    experimental = run_frontend_raw_sensitivity(raw, selected)
+    result = experimental.result
+
+    # The independent fixture fixes HDBSCAN membership; density cannot change
+    # it because every pair is separated by >7 pixels on the y-axis alone.
+    assert result.observations == reference.observations
+    assert [(o.window_index, o.time_ms, o.x, o.y, o.event_count) for o in result.observations] == [
+        (1, 30.0, 3.0, 30.0, 1), (2, 60.0, 5.0, 50.0, 2), (3, 90.0, 8.0, 80.0, 1),
+    ]
+    np.testing.assert_array_equal(detection_times[0], offsets_us / 1000.0)
+    np.testing.assert_array_equal(detection_times[1], detection_times[0])
+    np.testing.assert_array_equal(clustering_times[0], offsets_us / 1000.0)
+    np.testing.assert_array_equal(clustering_times[1], offsets_us * scale)
+    np.testing.assert_array_equal(result.association.tracks[0].points_txy[:, 0], clustering_times[1])
+    assert reference.clustering.metadata["coordinate_order"] == ("t_ms", "x", "y")
+    assert result.clustering.metadata["coordinate_order"] == (axis, "x", "y")
+    assert result.clustering.metadata["metric_time_units_per_us"] == scale
+    assert result.clustering.metadata["eq4_observation_time_unit"] == "ms"
 
 
 def test_boolean_options_do_not_accept_strings() -> None:

@@ -42,11 +42,15 @@ def run_frontend_raw_sensitivity(
     events: EventSequence,
     config: FrontendConfig,
 ) -> ExperimentalFrontendResult:
+    """Vary only the front-end metric time, not physical Eq. (4) windows."""
     mismatches = _require_sensitivity(config)
-    relative = events.to_relative_ms(config.timestamp_scale_us_to_ms)
-    return ExperimentalFrontendResult(
-        "Experimental", mismatches, _run_frontend_unchecked(relative, config),
-    )
+    physical_events = events.to_relative_ms()
+    if config.timestamp_scale_us_to_ms == REFERENCE_FRONTEND.timestamp_scale_us_to_ms:
+        result = _run_frontend_unchecked(physical_events, config)
+    else:
+        metric_events = events.to_relative_ms(config.timestamp_scale_us_to_ms)
+        result = _run_frontend_unchecked(metric_events, config, physical_events=physical_events)
+    return ExperimentalFrontendResult("Experimental", mismatches, result)
 
 
 __all__ = [

@@ -78,17 +78,18 @@ def test_figure7_report_is_explicit_and_uses_a_separate_denominator(tmp_path, mo
     assert str(tmp_path) not in captured.out
 
 
-def test_matched_residuals_share_a_hashed_and_unique_denominator(tmp_path):
+@pytest.fixture
+def matched_archive(tmp_path):
     relative = "work/07_optimization"
     folder = tmp_path / relative
     folder.mkdir(parents=True)
     metadata_path, arrays_path = folder / "optimization.json", folder / "matched_reprojection.npz"
-    _write_json(metadata_path, {"matched_colmap_comparison": {
+    metadata = {
         "schema": "esfo-topspin-paired-reprojection-v1", "scope": SCOPE, "status": "available",
         "key_columns": list(KEY_COLUMNS), "matched_observation_count": 2,
-        "residual_count_per_method": 2, "selected_colmap_observation_count": 3, "d009_factor_count": 2,
+        "residual_count_per_method": 2, "selected_colmap_observation_count": 3, "d009_factor_count": 5,
         "final_nonpositive_depth_count": 0, "invalid_colmap_projection_count": 0,
-    }})
+    }
     keys = np.array([[1, 2, 3, 4, 5], [1, 2, 6, 7, 8]], dtype=np.int64)
 
     def write_arrays(key_columns):
@@ -101,10 +102,23 @@ def test_matched_residuals_share_a_hashed_and_unique_denominator(tmp_path):
                                  for key, path in (("optimization", metadata_path),
                                                    ("matched_reprojection", arrays_path))}}
 
+    def write_metadata(**updates):
+        _write_json(metadata_path, {"matched_colmap_comparison": {**metadata, **updates}})
+
     write_arrays(keys)
+    write_metadata()
+    return keys, write_arrays, write_metadata, output_record
+
+
+def test_matched_residuals_share_a_hashed_and_unique_denominator(tmp_path, matched_archive):
+    keys, write_arrays, _, output_record = matched_archive
     record = output_record()
     residuals = _matched(tmp_path.resolve(), record)
     assert residuals["matched_observation_count"] == 2
+    assert residuals["selected_colmap_observation_count"] == 3
+    assert residuals["d009_factor_count"] == 5
+    assert residuals["matched_fraction_of_selected_colmap_observations"] == pytest.approx(2 / 3)
+    assert residuals["matched_fraction_of_d009_factors"] == pytest.approx(2 / 5)
     assert residuals["colmap"]["mean_px"] == 2.5
     assert residuals["orbit_after"]["mean_px"] == 1.0
 
@@ -113,3 +127,27 @@ def test_matched_residuals_share_a_hashed_and_unique_denominator(tmp_path):
         _matched(tmp_path.resolve(), record)
     with pytest.raises(ValueError, match="common observation denominator"):
         _matched(tmp_path.resolve(), output_record())
+
+
+@pytest.mark.parametrize(("field", "invalid"), [
+    ("selected_colmap_observation_count", 1), ("selected_colmap_observation_count", 3.0),
+    ("d009_factor_count", 0), ("d009_factor_count", True), ("residual_count_per_method", 2.0),
+])
+def test_matched_export_rejects_invalid_population_counts(tmp_path, matched_archive, field, invalid):
+    _, _, write_metadata, output_record = matched_archive
+    write_metadata(**{field: invalid})
+    with pytest.raises(ValueError, match="common observation denominator"):
+        _matched(tmp_path.resolve(), output_record())
+
+
+def test_unavailable_matched_residuals_keep_existing_fields(tmp_path):
+    relative = "work/07_optimization/optimization.json"
+    path = tmp_path / relative
+    path.parent.mkdir(parents=True)
+    _write_json(path, {"matched_colmap_comparison": {
+        "status": "unavailable", "reason": "final_nonpositive_depth", "value": None,
+    }})
+    stage = {"output_files": {"optimization": {**file_identity(path), "path": f"/output/{relative}"}}}
+    assert _matched(tmp_path.resolve(), stage) == {
+        "status": "unavailable", "reason": "final_nonpositive_depth", "value": None,
+    }

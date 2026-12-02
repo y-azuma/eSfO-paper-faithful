@@ -98,6 +98,16 @@ def test_near_tie_is_not_collapsed_by_a_tolerance() -> None:
     assert _select_positive_peak(power) == (2, False)
 
 
+@pytest.mark.parametrize("length", (17, 2998))
+def test_constant_signal_cannot_turn_fft_roundoff_into_speed(length):
+    with pytest.raises(FrequencyInitializationError) as captured:
+        _fft_peak_unchecked(np.full(length, 100.0), sample_period_s=0.020)
+    assert captured.value.reason == "fft_frequency_unobservable"
+    values = np.zeros(length)
+    values[0] = 1e-50
+    assert _fft_peak_unchecked(values, sample_period_s=0.020)[2] > 0.0
+
+
 def test_constant_window_signal_fails_as_frequency_unobservable() -> None:
     # One event with the same x coordinate in every displayed window creates
     # an exact DC-only signal; no arbitrary lowest positive bin is reported.

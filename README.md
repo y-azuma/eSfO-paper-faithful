@@ -36,6 +36,7 @@ This repository separates five evidence classes:
 
 The governing documents are:
 
+- [arXiv v1: 論文明記・再実装の解釈・未再現の区別](docs/reproduction_from_arxiv_v1_ja.md)
 - [`docs/source_audit.md`](docs/source_audit.md)
 - [`docs/traceability_matrix.md`](docs/traceability_matrix.md)
 - [`docs/decision_log.md`](docs/decision_log.md)

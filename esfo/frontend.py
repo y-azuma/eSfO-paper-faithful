@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 from scipy.spatial import cKDTree
 
-from .config import FrontendConfig, assert_reference_config
+from .config import FrontendConfig, REFERENCE_FRONTEND, assert_reference_config
 from .data import EventSequence, RelativeEventSequence
 from .efast import _EFastDetectorUnchecked
 from .tracks import (
@@ -260,6 +260,14 @@ def _cluster_corners_unchecked(
         "whole_sequence": True,
         "parameters": parameters.copy(),
     }
+    if config.timestamp_scale_us_to_ms != REFERENCE_FRONTEND.timestamp_scale_us_to_ms:
+        scale = config.timestamp_scale_us_to_ms
+        metric_coordinate = {1e-6: "t_s", 1.0: "t_us"}.get(scale, "t_metric")
+        metadata.update(
+            coordinate_order=[metric_coordinate, "x", "y"],
+            metric_time_units_per_us=scale,
+            eq4_observation_time_unit="ms",
+        )
     if version != "0.8.33":
         raise RuntimeError(
             f"reference clustering requires hdbscan==0.8.33, found {version}"
@@ -307,10 +315,18 @@ def cluster_corners(
 def _run_frontend_unchecked(
     events: RelativeEventSequence,
     config: FrontendConfig | None = None,
+    *,
+    physical_events: RelativeEventSequence | None = None,
 ) -> FrontendResult:
-    """Execute Gate A without chunking, subsampling, or public-data tuning."""
+    """Execute Gate A; a changed metric must carry a separate physical timeline."""
 
     config = FrontendConfig() if config is None else config
+    scaled_metric = config.timestamp_scale_us_to_ms != REFERENCE_FRONTEND.timestamp_scale_us_to_ms
+    if scaled_metric != (physical_events is not None):
+        raise ValueError("non-reference metric time requires aligned physical milliseconds")
+    if physical_events is not None and not np.array_equal(events.source_index, physical_events.source_index):
+        raise ValueError("physical and metric event indices do not match")
+    physical = events if physical_events is None else physical_events
     detector = _EFastDetectorUnchecked(
         events.width, events.height,
         inner_min_arc=config.efast_inner_min_arc,
@@ -318,7 +334,7 @@ def _run_frontend_unchecked(
         outer_min_arc=config.efast_outer_min_arc,
         outer_max_arc=config.efast_outer_max_arc,
     )
-    corner_mask = detector.detect_events(events)
+    corner_mask = detector.detect_events(physical)
     corner_mask.setflags(write=False)
     density = _density_filter_unchecked(
         events, np.flatnonzero(corner_mask), config,
@@ -333,8 +349,9 @@ def _run_frontend_unchecked(
     )
     observations = _track_observations_unchecked(
         association.tracks,
-        sequence_duration_ms=events.duration_ms,
+        sequence_duration_ms=physical.duration_ms,
         delta_t_ms=config.track_window_ms,
+        physical_times_ms=None if physical_events is None else physical.t_ms,
     )
     return FrontendResult(
         corner_mask, density, clustering, association, observations,

@@ -390,12 +390,15 @@ def _track_observations_unchecked(
     *,
     sequence_duration_ms: float,
     delta_t_ms: float = 30.0,
+    physical_times_ms: np.ndarray | None = None,
 ) -> tuple[TrackObservation, ...]:
     """Extract Eq. (4) observations with its literal displayed indexing.
 
     ``k=1..floor(T/delta_t)-1`` and each window is
     ``(k*delta_t,(k+1)*delta_t]``. Empty track/window pairs emit no synthetic
-    observation. The first ``delta_t`` interval is therefore omitted.
+    observation. The first ``delta_t`` interval is therefore omitted. When
+    track coordinates use a non-reference metric time axis, index the aligned
+    physical timeline by the member event indices instead.
     """
     for name, value in (
         ("sequence_duration_ms", sequence_duration_ms),
@@ -412,11 +415,15 @@ def _track_observations_unchecked(
     final_k = math.floor(sequence_duration_ms / delta_t_ms) - 1
     if final_k < 1:
         return ()
+    ordered_tracks = sorted(tracks, key=lambda item: item.track_id)
+    track_times = [
+        track.points_txy[:, 0] if physical_times_ms is None else physical_times_ms[track.event_indices]
+        for track in ordered_tracks
+    ]
     observations: list[TrackObservation] = []
     for k in range(1, final_k + 1):
         left, right = k * delta_t_ms, (k + 1) * delta_t_ms
-        for track in sorted(tracks, key=lambda item: item.track_id):
-            times = track.points_txy[:, 0]
+        for track, times in zip(ordered_tracks, track_times):
             selected = (times > left) & (times <= right)
             count = int(np.count_nonzero(selected))
             if not count:
