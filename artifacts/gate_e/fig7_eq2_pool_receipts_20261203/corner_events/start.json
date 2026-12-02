@@ -1,0 +1,53 @@
+{
+  "base_image_id": "sha256:6d9c5c449d944d4896706ae241680183e08ba04536c36b3004f8e014c898ff60",
+  "changed": {
+    "density_neighbors": {
+      "from": "raw_events",
+      "to": "corner_events"
+    }
+  },
+  "control_receipts": {
+    "control_db.json": "1484c86da91257967290d5e2a6cda8f249032b1ad59c12ffd9f62547bac414ba",
+    "ms/backend/backend_summary.json": "ebad67a55357b726f40be0ee3b45c9bc2fce50d1ae4d2cd0c5c94d37020e64b1",
+    "ms/frontend/summary.json": "99d44474f22d750f5118b8627e268d6dc4115769295f1c28f50105d94c16e774"
+  },
+  "control_source": "archived, not rerun",
+  "dependencies": {
+    "colmap_binary_sha256": "94e23e91028950818ff9fe7fa5b3dbead7bd2e0ba3d3ef165eb533e47e9f846b",
+    "colmap_help_sha256": "d2bc1a7cee8b64528177c552ab70ef993cb602e1ee70d7e97ee36cb936bfa878",
+    "colmap_source_revision": "e99036415ec0cf0f75c1d0b8d60fdd91af0d6c68",
+    "efast_implementation": "native-cython",
+    "efast_native_binary_sha256": "62cf9a5349df0c725a18a3a8afb0d284a5d280e0004b8b27d754ae2780f473a8",
+    "image_id": "sha256:6d9c5c449d944d4896706ae241680183e08ba04536c36b3004f8e014c898ff60",
+    "packages": {
+      "Cython": "0.29.37",
+      "gtsam": "4.2",
+      "hdbscan": "0.8.33",
+      "joblib": "1.4.2",
+      "numpy": "1.26.4",
+      "opencv-python-headless": "4.9.0.80",
+      "scikit-learn": "1.4.2",
+      "scipy": "1.13.0",
+      "threadpoolctl": "3.5.0"
+    },
+    "platform": {
+      "machine": "x86_64",
+      "release": "6.8.0-151-generic",
+      "system": "Linux"
+    },
+    "python": {
+      "executable": "/opt/esfo-python/bin/python3.10",
+      "implementation": "CPython",
+      "version": "3.10.14"
+    }
+  },
+  "driver_sha256": "25c055020159baad033e3970a4481f31d549b787e584dd45cab98e271d9810cf",
+  "engine_code": {
+    "git_revision": "5cdd83daeb0bb1ba09ab1b5c79840b0e91e77186",
+    "source_tree_sha256": "e5c3ec7d474f1a45f6001cf014087899ee35620db9c0bc4bcab7438f5491e7cc"
+  },
+  "experiment": "eq2_density_neighbor_population",
+  "experimental_only": true,
+  "input_identity_sha256": "bd0c8d4bd90a493c1306287fcc4d038908cda99573ea6ef5cb975d0191a10a43",
+  "scene": "hubble-diagonal-fast"
+}

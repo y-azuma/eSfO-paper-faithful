@@ -1,0 +1,9 @@
+{
+  "censor_or_error": null,
+  "container": "67ed8a6f8c2bfc08f7af2af740d8d4b3fb777bd8f603fcb7b7acc13f0ea241a1",
+  "elapsed_s": 42.44,
+  "end": "2026-12-02T23:46:59.213350+00:00",
+  "exit_code": 0,
+  "oom": false,
+  "removed": true
+}

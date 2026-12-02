@@ -1,0 +1,108 @@
+{
+  "code": {
+    "git_revision": "5cdd83daeb0bb1ba09ab1b5c79840b0e91e77186",
+    "source_tree_sha256": "e5c3ec7d474f1a45f6001cf014087899ee35620db9c0bc4bcab7438f5491e7cc"
+  },
+  "dependencies": {
+    "colmap_binary_sha256": "94e23e91028950818ff9fe7fa5b3dbead7bd2e0ba3d3ef165eb533e47e9f846b",
+    "colmap_help_sha256": "d2bc1a7cee8b64528177c552ab70ef993cb602e1ee70d7e97ee36cb936bfa878",
+    "colmap_source_revision": "e99036415ec0cf0f75c1d0b8d60fdd91af0d6c68",
+    "efast_implementation": "native-cython",
+    "efast_native_binary_sha256": "62cf9a5349df0c725a18a3a8afb0d284a5d280e0004b8b27d754ae2780f473a8",
+    "image_id": "sha256:6d9c5c449d944d4896706ae241680183e08ba04536c36b3004f8e014c898ff60",
+    "packages": {
+      "Cython": "0.29.37",
+      "gtsam": "4.2",
+      "hdbscan": "0.8.33",
+      "joblib": "1.4.2",
+      "numpy": "1.26.4",
+      "opencv-python-headless": "4.9.0.80",
+      "scikit-learn": "1.4.2",
+      "scipy": "1.13.0",
+      "threadpoolctl": "3.5.0"
+    },
+    "platform": {
+      "machine": "x86_64",
+      "release": "6.8.0-151-generic",
+      "system": "Linux"
+    },
+    "python": {
+      "executable": "/opt/esfo-python/bin/python3.10",
+      "implementation": "CPython",
+      "version": "3.10.14"
+    }
+  },
+  "expected_raw_correspondence_rows_from_track_membership": 116544,
+  "experiment": "eq2_density_neighbor_population",
+  "first_failure": {
+    "code": "colmap_execution_failure",
+    "detail_code": "ColmapCommandExit",
+    "message": "COLMAP mapper exited with 1; see 03_mapper.stderr.txt",
+    "stage": "colmap"
+  },
+  "frontend_identity": {
+    "density_neighbors": "corner_events",
+    "driver_sha256": "25c055020159baad033e3970a4481f31d549b787e584dd45cab98e271d9810cf",
+    "experiment": "eq2_density_neighbor_population",
+    "frontend_config_sha256": "19690f0499adfb3d57f003b11b4c0e771df8c484a5e272a2c99092934378e0ca",
+    "frontend_schema": "esfo-fig7-density-pool-frontend-v1",
+    "input_identity_sha256": "bd0c8d4bd90a493c1306287fcc4d038908cda99573ea6ef5cb975d0191a10a43",
+    "metric_units_per_us": 0.001,
+    "reference_mismatches": [
+      "density_neighbors: expected 'raw_events', got 'corner_events'"
+    ],
+    "summary_sha256": "ba62ff0c145d6f3ef40bae3b6637f5f29eb72842a9db48390bb4842c09ffe813",
+    "unit": "ms",
+    "views_sha256": "783bc105a3555e6268b6c52126f5618dd15eed14aaf2e76e12057a7d9ec8682e"
+  },
+  "frontend_support_limit": null,
+  "orbit_accepted": false,
+  "pair_stats": {
+    "raw": {
+      "max_rows_per_pair": 16,
+      "pairs_ge15": 6,
+      "pairs_ge25": 0,
+      "positive_pairs": 51579,
+      "recorded_pairs": 51579,
+      "total_rows": 116544
+    },
+    "raw_pairs_missing_geometry_record": 0,
+    "unexpected_geometry_pairs": 0,
+    "verified": {
+      "max_rows_per_pair": 16,
+      "pairs_ge15": 5,
+      "pairs_ge25": 0,
+      "positive_pairs": 5,
+      "recorded_pairs": 51579,
+      "total_rows": 76
+    }
+  },
+  "pair_stats_limitation": null,
+  "registered_model": {
+    "reason": "stage_not_completed",
+    "status": "unavailable",
+    "value": null
+  },
+  "scene": "hubble-diagonal-fast",
+  "scene_result_sha256": "0d266709cefa043289f8b65b6c30a4ef16c0eb28244cb213beec1cdbb6808955",
+  "schema": "esfo-fig7-density-pool-backend-v1",
+  "stages": [
+    {
+      "fingerprint": "04015b3a4ac5a9b3d4a64dc92ddebefdcad4ddbf31f403c8a7f4a49fbf43811b",
+      "stage": "input",
+      "status": "completed"
+    },
+    {
+      "fingerprint": "cb18e8df1e3935dc1015ce928a0c1c05443c755de82a54d08a7739841b8276c4",
+      "stage": "frontend",
+      "status": "completed"
+    },
+    {
+      "fingerprint": "d12107d2b79c672ab69356e3a80c362c170935b48a4ca293ea68475ea8f02235",
+      "stage": "colmap_execute",
+      "status": "failed"
+    }
+  ],
+  "status": "failed",
+  "underlying_stage_runner_schema": "esfo-metric-scale-diagnostic-scene-v1"
+}

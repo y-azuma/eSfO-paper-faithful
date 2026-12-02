@@ -1,0 +1,44 @@
+I1202 23:46:57.616472    91 misc.cc:198] 
+==============================================================================
+Loading database
+==============================================================================
+I1202 23:46:57.617415    91 database_cache.cc:54] Loading cameras...
+I1202 23:46:57.617436    91 database_cache.cc:64]  1 in 0.000s
+I1202 23:46:57.617443    91 database_cache.cc:72] Loading matches...
+I1202 23:46:57.620323    91 database_cache.cc:78]  5 in 0.003s
+I1202 23:46:57.620335    91 database_cache.cc:94] Loading images...
+I1202 23:46:57.621699    91 database_cache.cc:143]  1998 in 0.001s (connected 10)
+I1202 23:46:57.621805    91 database_cache.cc:154] Building correspondence graph...
+I1202 23:46:57.621829    91 database_cache.cc:190]  in 0.000s (ignored 0)
+I1202 23:46:57.621858    91 timer.cc:91] Elapsed time: 0.000 [minutes]
+I1202 23:46:57.622123    91 misc.cc:198] 
+==============================================================================
+Finding good initial image pair
+==============================================================================
+I1202 23:46:57.622134    91 incremental_mapper.cc:404] => No good initial image pair found.
+I1202 23:46:57.622144    91 incremental_mapper.cc:310] => Relaxing the initialization constraints.
+I1202 23:46:57.622162    91 misc.cc:198] 
+==============================================================================
+Finding good initial image pair
+==============================================================================
+I1202 23:46:57.622169    91 incremental_mapper.cc:404] => No good initial image pair found.
+I1202 23:46:57.622175    91 incremental_mapper.cc:318] => Relaxing the initialization constraints.
+I1202 23:46:57.622192    91 misc.cc:198] 
+==============================================================================
+Finding good initial image pair
+==============================================================================
+I1202 23:46:57.622200    91 incremental_mapper.cc:404] => No good initial image pair found.
+I1202 23:46:57.622205    91 incremental_mapper.cc:310] => Relaxing the initialization constraints.
+I1202 23:46:57.622222    91 misc.cc:198] 
+==============================================================================
+Finding good initial image pair
+==============================================================================
+I1202 23:46:57.622228    91 incremental_mapper.cc:404] => No good initial image pair found.
+I1202 23:46:57.622234    91 incremental_mapper.cc:318] => Relaxing the initialization constraints.
+I1202 23:46:57.622251    91 misc.cc:198] 
+==============================================================================
+Finding good initial image pair
+==============================================================================
+I1202 23:46:57.622257    91 incremental_mapper.cc:404] => No good initial image pair found.
+I1202 23:46:57.622262    91 timer.cc:91] Elapsed time: 0.000 [minutes]
+E1202 23:46:57.622331    90 sfm.cc:266] failed to create sparse model

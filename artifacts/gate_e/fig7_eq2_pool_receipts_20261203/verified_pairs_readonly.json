@@ -1,0 +1,36 @@
+{
+  "database_sha256": "379d49d0c0d8ddb31e0b73bc26aa9a7121e8bf33e55ddbaf1806fc4ed6600757",
+  "query": "SELECT i.name AS window_a, j.name AS window_b, m.rows AS raw_rows, g.rows AS inlier_rows\nFROM two_view_geometries AS g JOIN matches AS m USING(pair_id)\nJOIN images AS i ON i.image_id=CAST(g.pair_id/2147483647 AS INTEGER)\nJOIN images AS j ON j.image_id=g.pair_id%2147483647\nWHERE g.rows>0 ORDER BY g.pair_id",
+  "pairs": [
+    {
+      "window_a": "window_000693.png",
+      "window_b": "window_000694.png",
+      "raw_rows": 15,
+      "inlier_rows": 15
+    },
+    {
+      "window_a": "window_001313.png",
+      "window_b": "window_001314.png",
+      "raw_rows": 15,
+      "inlier_rows": 15
+    },
+    {
+      "window_a": "window_001448.png",
+      "window_b": "window_001449.png",
+      "raw_rows": 15,
+      "inlier_rows": 15
+    },
+    {
+      "window_a": "window_001593.png",
+      "window_b": "window_001594.png",
+      "raw_rows": 16,
+      "inlier_rows": 16
+    },
+    {
+      "window_a": "window_001862.png",
+      "window_b": "window_001863.png",
+      "raw_rows": 15,
+      "inlier_rows": 15
+    }
+  ]
+}
